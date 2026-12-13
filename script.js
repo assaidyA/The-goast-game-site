@@ -14,7 +14,7 @@ const games = [
         id: 'ironhold',
         title: 'Operation Ironhold',
         description: 'Complete FPS shooter in your browser!',
-        icon: '🔫',
+        icon: 'games/action/ironhold/cover.jpg',
         category: 'action',
         url: 'games/action/ironhold/index.html'
     }
