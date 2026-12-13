@@ -30,7 +30,7 @@ const games = [
         id: 'snake',
         title: 'Snake Classic',
         description: 'Eat apples and grow longer without hitting yourself!',
-        icon: 'games/normal/snake/cover.jpg',
+        icon: '🐍',
         category: 'normal',
         url: 'games/normal/snake/index.html'
     }
