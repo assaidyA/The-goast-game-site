@@ -26,6 +26,14 @@ const games = [
         category: 'normal',
         url: 'games/normal/xo/index.html'
     },
+    {
+        id: 'snake',
+        title: 'Snake Classic',
+        description: 'Eat apples and grow longer without hitting yourself!',
+        icon: 'games/normal/snake/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/snake/index.html'
+    }
 ];
 
 // ============================================================
@@ -35,6 +43,7 @@ const translations = {
     en: {
         pageTitle: '👻 The Ghost',
         nav_games: '🎮 Games',
+        nav_stories: '📖 Stories', // <-- ضفنا القصص هنا
         nav_videos: '🎬 Videos',
         nav_about: 'ℹ️ About',
         hero_subtitle: 'Welcome to the world of games — play, enjoy, and watch',
@@ -60,6 +69,7 @@ const translations = {
     ar: {
         pageTitle: '👻 The Ghost — ذا جوست',
         nav_games: '🎮 الألعاب',
+        nav_stories: '📖 القصص', // <-- ضفنا القصص هنا
         nav_videos: '🎬 الفيديوهات',
         nav_about: 'ℹ️ عن الموقع',
         hero_subtitle: 'أهلاً بك في عالم الألعاب — استمتع، العب، وشاهد',
