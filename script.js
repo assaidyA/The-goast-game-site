@@ -42,7 +42,15 @@ const games = [
         icon: 'games/normal/Connect Four/cover.jpg', // غير المسار لو غيرت اسم المجلد
         category: 'normal',
         url: 'games/normal/Connect Four/index.html' // غير المسار لو غيرت اسم المجلد
-    }
+    },
+    {
+    id: 'chess',
+    title: 'Ghost Chess',
+    description: 'Play chess against AI or online with friends!',
+    icon: 'games/normal/chess/cover.jpg',
+    category: 'normal',
+    url: 'games/normal/chess/index.html'
+},
 ];
 
 // ============================================================
