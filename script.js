@@ -16,7 +16,7 @@ const games = [
         description: 'Complete FPS shooter in your browser!',
         icon: '🔫',
         category: 'action',
-        url: 'games/shooter/ironhold/index.html'
+        url: 'games/action/ironhold/index.html'
     }
 ];
 
