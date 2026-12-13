@@ -33,6 +33,15 @@ const games = [
         icon: 'games/normal/snake/cover.jpg',
         category: 'normal',
         url: 'games/normal/snake/index.html'
+    },
+    {
+        // اللعبة الجديدة
+        id: 'connect-four',
+        title: 'Connect Four',
+        description: 'Classic Connect Four game. Play against a friend or AI, earn coins, and unlock new shapes, boards, and colors!',
+        icon: 'games/normal/Connect Four/cover.jpg', // غير المسار لو غيرت اسم المجلد
+        category: 'normal',
+        url: 'games/normal/Connect Four/index.html' // غير المسار لو غيرت اسم المجلد
     }
 ];
 
@@ -43,7 +52,7 @@ const translations = {
     en: {
         pageTitle: '👻 The Ghost',
         nav_games: '🎮 Games',
-        nav_stories: '📖 Stories', // <-- ضفنا القصص هنا
+        nav_stories: '📖 Stories',
         nav_videos: '🎬 Videos',
         nav_about: 'ℹ️ About',
         hero_subtitle: 'Welcome to the world of games — play, enjoy, and watch',
@@ -69,7 +78,7 @@ const translations = {
     ar: {
         pageTitle: '👻 The Ghost — ذا جوست',
         nav_games: '🎮 الألعاب',
-        nav_stories: '📖 القصص', // <-- ضفنا القصص هنا
+        nav_stories: '📖 القصص',
         nav_videos: '🎬 الفيديوهات',
         nav_about: 'ℹ️ عن الموقع',
         hero_subtitle: 'أهلاً بك في عالم الألعاب — استمتع، العب، وشاهد',
