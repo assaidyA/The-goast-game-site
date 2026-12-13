@@ -6,7 +6,7 @@ const games = [
         id: 'neon-racer',
         title: 'Neon Racer',
         description: 'Dodge traffic in this neon 3D racing game!',
-        icon: '🏎️',
+        icon: 'games/cars/neon-racer/cover.jpg',
         category: 'cars',
         url: 'games/cars/neon-racer/index.html'
     },
