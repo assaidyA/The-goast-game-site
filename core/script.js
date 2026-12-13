@@ -2,7 +2,7 @@
 // 📋 قائمة الألعاب — أضف ألعابك هنا!
 // category: cars | climb | normal | memory | puzzle
 // ============================================================
-const games = [ 
+const games = [
     {
         id: 'neon-racer',
         title: 'Neon Racer',
@@ -11,7 +11,7 @@ const games = [
         category: 'cars',
         url: 'games/cars/neon-racer/index.html'
     },
-    // الألعاب ستُضاف هنا لاحقاً
+    // الألعاب ستضاف هنا لاحقاً
 ];
 
 // ============================================================
@@ -68,7 +68,7 @@ const translations = {
     }
 };
 
-// 🌐 اللغة الافتراضية = الإنجليزية (يمكن تغييرها)
+// 🌐 اللغة الافتراضية = الإنجليزية
 let currentLang = localStorage.getItem('ghostLang') || 'en';
 
 function applyLanguage(lang) {
@@ -77,11 +77,14 @@ function applyLanguage(lang) {
 
     const t = translations[lang];
     const html = document.getElementById('htmlRoot');
+    
+    if(!html) return; // حماية إضافية لو العنصر مش موجود
 
     html.setAttribute('lang', lang);
     html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
 
-    document.getElementById('pageTitle').textContent = t.pageTitle;
+    const titleEl = document.getElementById('pageTitle');
+    if(titleEl) titleEl.textContent = t.pageTitle;
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -94,7 +97,8 @@ function applyLanguage(lang) {
         }
     });
 
-    document.getElementById('langBtn').textContent = lang === 'en' ? '🌐 AR' : '🌐 EN';
+    const langBtn = document.getElementById('langBtn');
+    if(langBtn) langBtn.textContent = lang === 'en' ? '🌐 AR' : '🌐 EN';
 
     renderGames();
 }
@@ -129,38 +133,48 @@ function createCard(game) {
 }
 
 function renderGames() {
+    if(!grid) return;
     grid.innerHTML = '';
     const filtered = games.filter(game =>
         currentCategory === 'all' || game.category === currentCategory
     );
     if (filtered.length === 0) {
-        noResults.style.display = 'block';
+        if(noResults) noResults.style.display = 'block';
         grid.style.display = 'none';
     } else {
-        noResults.style.display = 'none';
+        if(noResults) noResults.style.display = 'none';
         grid.style.display = 'grid';
         filtered.forEach(game => grid.appendChild(createCard(game)));
     }
 }
 
 // ============================================================
-// 🚀 التشغيل
+// 🚀 التشغيل (بعد تحميل الصفحة بالكامل)
 // ============================================================
-catButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-        catButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentCategory = btn.dataset.cat;
-        renderGames();
+document.addEventListener('DOMContentLoaded', () => {
+    
+    // أزرار التصنيفات
+    catButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            catButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCategory = btn.dataset.cat;
+            renderGames();
+        });
     });
+
+    // زرار تغيير اللغة
+    const langBtn = document.getElementById('langBtn');
+    if(langBtn) {
+        langBtn.addEventListener('click', () => {
+            applyLanguage(currentLang === 'en' ? 'ar' : 'en');
+        });
+    }
+
+    // السنة في الفوتر
+    const yearEl = document.getElementById('year');
+    if(yearEl) yearEl.textContent = new Date().getFullYear();
+
+    // تطبيق اللغة عند البدء
+    applyLanguage(currentLang);
 });
-
-document.getElementById('langBtn').addEventListener('click', () => {
-    applyLanguage(currentLang === 'en' ? 'ar' : 'en');
-});
-
-// السنة في الفوتر
-document.getElementById('year').textContent = new Date().getFullYear();
-
-// تطبيق اللغة عند البدء
-applyLanguage(currentLang);
