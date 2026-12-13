@@ -216,9 +216,3 @@ are pasted into the console or injected over the DevTools protocol. The harness 
 collision audits, weapon accuracy and hit-fidelity tests, map boundary probes and an enemy
 watchdog. The bot plays full rounds on its own with configurable aim error and reaction
 delay, which is how the collision and AI fixes were regression tested.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
-
-<a href="https://buymeacoffee.com/prasenx"><img src="https://raw.githubusercontent.com/StarKnightt/StarKnightt/main/assets/support/bmc-button.png" alt="Buy me a coffee" height="40"></a>&nbsp;<a href="https://github.com/sponsors/StarKnightt"><img src="https://raw.githubusercontent.com/StarKnightt/StarKnightt/main/assets/support/github-sponsor.svg" alt="Sponsor on GitHub" height="40"></a>
