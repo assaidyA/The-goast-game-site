@@ -2,7 +2,15 @@
 // 📋 قائمة الألعاب — أضف ألعابك هنا!
 // category: cars | climb | normal | memory | puzzle
 // ============================================================
-const games = [
+const games = [ 
+    {
+        id: 'neon-racer',
+        title: 'Neon Racer',
+        description: 'Dodge traffic in this neon 3D racing game!',
+        icon: '🏎️',
+        category: 'cars',
+        url: 'games/cars/neon-racer/index.html'
+    },
     // الألعاب ستُضاف هنا لاحقاً
 ];
 
