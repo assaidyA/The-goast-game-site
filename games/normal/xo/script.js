@@ -25,8 +25,9 @@ const winCombinations = [
     [2, 4, 6]
 ];
 
-let cross = '<svg class="cross"><use href="./other/symbol-defs.svg#icon-cross"></use></svg>';
-let circle = '<svg class="circle"><use href="./other/symbol-defs.svg#icon-circle"></use></svg>';
+// غيرنا هنا عشان نستخدم حروف عادية بدل ملفات SVG الخارجية
+let cross = '<span style="font-size: 50px; font-weight: bold; color: #ff00ea;">X</span>';
+let circle = '<span style="font-size: 50px; font-weight: bold; color: #00f3ff;">O</span>';
 
 //!----- Клетки поля изначально пустые -----
 let options = ["", "", "", "", "", "", "", "", ""];
@@ -62,7 +63,6 @@ function updateCell(cell, index){
     else{
         cell.innerHTML = circle;
     }
-    // cell.textContent = currentPlayer;
 }
 
 //!-----Меняет каждый раз текущего игрока-----
@@ -81,9 +81,6 @@ function checkWinner(){
         const cellB = options[condition[1]];
         const cellC = options[condition[2]];
 
-        //!----- Проверяет клетки, если пустые ничего не делает, -----
-        //!----- если они не пустые и одинаковые, -----
-        //!----- то добавляет выиграшным клеткам стиль победы -----
         if (cellA == "" || cellB == "" || cellC == ""){
             continue;
         }
@@ -94,18 +91,6 @@ function checkWinner(){
             roundWon = true;
             break;
         }
-        // const condition = winCombinations[i];
-        // const cellA = options[condition[0]];
-        // const cellB = options[condition[1]];
-        // const cellC = options[condition[2]];
-    
-        // if(cellA == "" || cellB == "" || cellC == ""){
-        //     continue;
-        // }
-        // if(cellA == cellB && cellB == cellC){
-        //     roundWon = true;
-        //     break;
-        // }
     }
     
     //!----- Если победа, проверяет чья она и обновляет статиску -----
@@ -144,9 +129,6 @@ function restartGame(){
         cell.classList.remove('win');
         cell.classList.remove('draw');
     })
-    // cells.forEach(cells => cells.textContent = "");
-    // cells.forEach(cells => cells.classList.remove('win'));
-    // cells.forEach(cells => cells.classList.remove('draw'));
     running = true;
 }
 
