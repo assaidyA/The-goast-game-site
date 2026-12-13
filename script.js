@@ -26,7 +26,15 @@ const games = [
     category: 'normal', // أو 'puzzle' لو عايزها في قسم الألغاز
     url: 'games/normal/xo/index.html'
      },
-    {,
+         {
+        id: 'snake',
+        title: 'Snake Classic',
+        description: 'Eat apples and grow longer without hitting yourself!',
+        icon: 'games/normal/snake/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/snake/index.html'
+    }, 
+  
 ];
 
 // ============================================================
