@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♞ Ghost Chess</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bgfx" id="bgfx"></div>
+<header class="top">
+  <a href="../../../index.html" class="back">← <span data-i="back"></span></a>
+  <div class="brand">♞ Ghost Chess</div>
+  <div class="wallet"><span class="chip" id="coinsTop">🪙 0</span><span class="chip" id="ptsTop">⭐ 0</span><button class="lang" id="langBtn"></button></div>
+</header>
+<main>
+
+<section id="v-menu" class="view on">
+  <div class="hero"><div class="big">♚</div><h2 data-i="title"></h2><p data-i="subtitle"></p></div>
+  <div class="stats" id="statsBar"></div>
+  <div class="grid">
+    <button class="mcard" data-go="ai"><span class="ic">🤖</span><h3 data-i="m_ai"></h3><p data-i="m_ai_d"></p></button>
+    <button class="mcard" data-go="online"><span class="ic">🌐</span><h3 data-i="m_online"></h3><p data-i="m_online_d"></p></button>
+    <button class="mcard" id="btnLocal"><span class="ic">👥</span><h3 data-i="m_local"></h3><p data-i="m_local_d"></p></button>
+    <button class="mcard" data-go="shop"><span class="ic">🛒</span><h3 data-i="m_shop"></h3><p data-i="m_shop_d"></p></button>
+    <button class="mcard" data-go="hist"><span class="ic">📜</span><h3 data-i="m_hist"></h3><p data-i="m_hist_d"></p></button>
+  </div>
+</section>
+
+<section id="v-ai" class="view">
+  <h2 class="vt" data-i="m_ai"></h2>
+  <div class="panel"><h4 data-i="choose_level"></h4><div class="opts" id="lvlOpts"></div></div>
+  <div class="panel"><h4 data-i="choose_color"></h4><div class="opts" id="colOpts"></div></div>
+  <div class="row"><button class="btn" id="aiStart" data-i="start"></button><button class="btn sec" data-go="menu" data-i="back_menu"></button></div>
+</section>
+
+<section id="v-online" class="view">
+  <h2 class="vt" data-i="m_online"></h2>
+  <div id="onMain">
+    <div class="panel"><h4 data-i="create_room"></h4><p class="msg" data-i="create_d"></p><div class="row"><button class="btn" id="btnCreate" data-i="create_btn"></button></div></div>
+    <div class="panel"><h4 data-i="join_room"></h4><input class="code" id="joinCode" maxlength="5" placeholder="•••••" autocomplete="off"><div class="row"><button class="btn" id="btnJoin" data-i="join_btn"></button></div></div>
+  </div>
+  <div id="onWait" style="display:none" class="panel">
+    <h4 data-i="room_code"></h4><div class="bigcode" id="roomCode">-----</div>
+    <p class="msg" data-i="share_code"></p>
+    <div class="row"><button class="btn sm" id="btnCopy" data-i="copy"></button></div>
+  </div>
+  <p class="msg" id="onMsg"></p>
+  <div class="row"><button class="btn sec" id="onBack" data-i="back_menu"></button></div>
+</section>
+
+<section id="v-shop" class="view">
+  <h2 class="vt" data-i="m_shop"></h2>
+  <div class="tabs" id="shopTabs"></div>
+  <div class="shopgrid" id="shopGrid"></div>
+  <div class="row"><button class="btn sec" data-go="menu" data-i="back_menu"></button></div>
+</section>
+
+<section id="v-hist" class="view">
+  <h2 class="vt" data-i="m_hist"></h2>
+  <div class="hist" id="histList"></div>
+  <div class="row"><button class="btn sec" data-go="menu" data-i="back_menu"></button></div>
+</section>
+
+<section id="v-game" class="view">
+  <div class="gwrap">
+    <div class="bcol">
+      <div class="pl"><span id="plTop"></span><span class="cap" id="capTop"></span></div>
+      <div class="board" id="board"></div>
+      <div class="pl"><span id="plBot"></span><span class="cap" id="capBot"></span></div>
+    </div>
+    <div class="side">
+      <div class="status" id="status"></div>
+      <div class="moves" id="moveList"></div>
+      <div class="tools" id="gTools"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-replay" class="view">
+  <h2 class="vt" data-i="replay"></h2>
+  <div class="gwrap">
+    <div class="bcol"><div class="board" id="rboard"></div></div>
+    <div class="side">
+      <div class="status" id="rInfo"></div>
+      <div class="moves" id="rMoves"></div>
+      <div class="tools"><button class="btn sm" id="r0">⏮</button><button class="btn sm" id="r1">◀</button><button class="btn sm" id="r2">▶</button><button class="btn sm" id="r3">⏭</button></div>
+      <button class="btn sec" id="rBack" data-i="m_hist"></button>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="ovl" id="ovl"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script src="engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
