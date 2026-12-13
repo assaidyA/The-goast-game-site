@@ -17,7 +17,15 @@ const games = [
         icon: 'games/action/ironhold/cover.jpg',
         category: 'action',
         url: 'games/action/ironhold/index.html'
-    }
+    },
+     {
+    id: 'xo',
+    title: 'XO Game',
+    description: 'Play the classic XO game against a friend or AI!',
+    icon: 'games/normal/xo/cover.jpg',
+    category: 'normal', // أو 'puzzle' لو عايزها في قسم الألغاز
+    url: 'games/normal/xo/index.html'
+     },
 ];
 
 // ============================================================
