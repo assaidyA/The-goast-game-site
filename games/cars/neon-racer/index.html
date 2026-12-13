@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🏎️ Neon Racer - The Ghost</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud">
+        <div class="hud-box score">SCORE: <span id="scoreVal">0</span></div>
+        <div class="hud-box speed">SPEED: <span id="speedVal">0</span> km/h</div>
+    </div>
+
+    <div class="mobile-controls">
+        <div class="m-btn" id="mLeft">◀</div>
+        <div class="m-btn" id="mRight">▶</div>
+    </div>
+
+    <div class="overlay" id="startScreen">
+        <h1>NEON RACER</h1>
+        <p>Use Left/Right Arrows or Touch to steer.</p>
+        <button class="btn" id="startBtn">START ENGINE</button>
+    </div>
+
+    <div class="overlay" id="gameOverScreen" style="display: none;">
+        <h1 style="color: #ff00ea; text-shadow: 0 0 20px #ff00ea;">CRASHED</h1>
+        <p>Your Score: <span id="finalScore" style="color:#00f3ff; font-weight:bold; font-size:1.5rem;">0</span></p>
+        <button class="btn" id="restartBtn" style="border-color: #00f3ff; box-shadow: 0 0 15px #00f3ff88; color: #00f3ff;">TRY AGAIN</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
