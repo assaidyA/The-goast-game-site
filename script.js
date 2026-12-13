@@ -1,6 +1,5 @@
 // ============================================================
-// 📋 قائمة الألعاب — أضف ألعابك هنا!
-// category: cars | climb | normal | memory | puzzle
+// 📋 قائمة الألعاب
 // ============================================================
 const games = [
     {
@@ -11,7 +10,14 @@ const games = [
         category: 'cars',
         url: 'games/cars/neon-racer/index.html'
     },
-    // الألعاب ستضاف هنا لاحقاً
+    {
+        id: 'ironhold',
+        title: 'Operation Ironhold',
+        description: 'Complete FPS shooter in your browser!',
+        icon: '🔫',
+        category: 'action',
+        url: 'games/shooter/ironhold/index.html'
+    }
 ];
 
 // ============================================================
@@ -33,6 +39,7 @@ const translations = {
         cat_normal: '🎯 Normal',
         cat_memory: '🧠 Memory',
         cat_puzzle: '🧩 Puzzles',
+        cat_action: '🔫 Action',
         no_games: '😕 No games in this category yet',
         videos_title: '🎬 Videos',
         videos_soon: 'Coming very soon!',
@@ -57,6 +64,7 @@ const translations = {
         cat_normal: '🎯 عادية',
         cat_memory: '🧠 ذاكرة',
         cat_puzzle: '🧩 ألغاز',
+        cat_action: '🔫 حرب',
         no_games: '😕 لا توجد ألعاب في هذا القسم بعد',
         videos_title: '🎬 الفيديوهات',
         videos_soon: 'قريباً جداً!',
@@ -68,7 +76,6 @@ const translations = {
     }
 };
 
-// 🌐 اللغة الافتراضية = الإنجليزية
 let currentLang = localStorage.getItem('ghostLang') || 'en';
 
 function applyLanguage(lang) {
@@ -78,7 +85,7 @@ function applyLanguage(lang) {
     const t = translations[lang];
     const html = document.getElementById('htmlRoot');
     
-    if(!html) return; // حماية إضافية لو العنصر مش موجود
+    if(!html) return; 
 
     html.setAttribute('lang', lang);
     html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
@@ -103,9 +110,6 @@ function applyLanguage(lang) {
     renderGames();
 }
 
-// ============================================================
-// 🎮 عرض الألعاب
-// ============================================================
 const grid = document.getElementById('gamesGrid');
 const noResults = document.getElementById('noResults');
 const catButtons = document.querySelectorAll('.cat-btn');
@@ -113,8 +117,8 @@ const catButtons = document.querySelectorAll('.cat-btn');
 let currentCategory = 'all';
 
 const catNames = {
-    en: { cars: '🚗 Cars', climb: '🧗 Climbing', normal: '🎯 Normal', memory: '🧠 Memory', puzzle: '🧩 Puzzles' },
-    ar: { cars: '🚗 سيارات', climb: '🧗 تسلق', normal: '🎯 عادية', memory: '🧠 ذاكرة', puzzle: '🧩 ألغاز' }
+    en: { cars: '🚗 Cars', climb: '🧗 Climbing', normal: '🎯 Normal', memory: '🧠 Memory', puzzle: '🧩 Puzzles', action: '🔫 Action' },
+    ar: { cars: '🚗 سيارات', climb: '🧗 تسلق', normal: '🎯 عادية', memory: '🧠 ذاكرة', puzzle: '🧩 ألغاز', action: '🔫 حرب' }
 };
 
 function createCard(game) {
@@ -148,12 +152,7 @@ function renderGames() {
     }
 }
 
-// ============================================================
-// 🚀 التشغيل (بعد تحميل الصفحة بالكامل)
-// ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-    
-    // أزرار التصنيفات
     catButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             catButtons.forEach(b => b.classList.remove('active'));
@@ -163,7 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // زرار تغيير اللغة
     const langBtn = document.getElementById('langBtn');
     if(langBtn) {
         langBtn.addEventListener('click', () => {
@@ -171,10 +169,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // السنة في الفوتر
     const yearEl = document.getElementById('year');
     if(yearEl) yearEl.textContent = new Date().getFullYear();
 
-    // تطبيق اللغة عند البدء
     applyLanguage(currentLang);
 });
