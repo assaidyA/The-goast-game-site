@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/core/$1" }
+    { "source": "/", "destination": "/core/index.html" }
   ]
 }
