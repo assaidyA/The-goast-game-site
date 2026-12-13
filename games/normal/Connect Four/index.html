@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="gameRoot">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect Four</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="shape-circle bg-default board-bg-blue">
+
+  <div class="top-bar">
+    <div class="coins-display">🪙 <span id="coinCount">0</span></div>
+    <button class="btn-shop" onclick="openShop()">🛒 Store</button>
+    <button class="btn-ad" onclick="watchAd()" id="adBtn">📺 Watch Ad (+100)</button>
+    <button class="btn-history" onclick="openHistory()" id="historyBtn">📜 History</button>
+  </div>
+
+  <h1 id="gameTitle">Connect Four</h1>
+
+  <!-- شريط إدخال الأسماء -->
+  <div class="player-names-bar">
+    <div class="name-input-group">
+      <span style="color: var(--p1-color); font-weight: bold;">P1:</span>
+      <input type="text" id="p1NameInput" placeholder="Player 1" onchange="updateNames()">
+    </div>
+    <div class="name-input-group">
+      <span style="color: var(--p2-color); font-weight: bold;">P2:</span>
+      <input type="text" id="p2NameInput" placeholder="Player 2" onchange="updateNames()">
+    </div>
+  </div>
+
+  <div class="controls">
+    <select id="mode" onchange="resetBoard()">
+      <option value="pvp">Player vs Player</option>
+      <option value="ai">vs Computer</option>
+    </select>
+    <select id="difficulty" onchange="resetBoard()">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+    <button class="btn-primary" onclick="resetBoard()" id="newGameBtn">New Game</button>
+    <button class="btn-lang" onclick="toggleLang()" id="langBtn">🌐 عربي</button>
+  </div>
+
+  <div class="scoreboard">
+    <div class="score-box" id="p1Label">Player 1: <span id="redScore">0</span></div>
+    <div class="score-box" id="p2Label">Player 2: <span id="yellowScore">0</span></div>
+  </div>
+
+  <div id="status">Player 1's Turn</div>
+  
+  <div id="board-wrapper">
+    <div id="board"></div>
+  </div>
+
+  <!-- المتجر -->
+  <div class="modal-overlay" id="shopModal">
+    <div class="modal-content">
+      <div class="shop-header">
+        <h2 id="shopTitle">Store</h2>
+        <span class="close-btn" onclick="closeShop()">×</span>
+      </div>
+      <div class="shop-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-inventory')" id="tabBtnInv">Inventory</button>
+        <button class="tab-btn" onclick="switchTab('tab-shapes')" id="tabBtnShapes">Shapes</button>
+        <button class="tab-btn" onclick="switchTab('tab-boards')" id="tabBtnBoards">Boards</button>
+        <button class="tab-btn" onclick="switchTab('tab-backgrounds')" id="tabBtnBGs">Backgrounds</button>
+        <button class="tab-btn" onclick="switchTab('tab-colors')" id="tabBtnColors">Colors</button>
+        <button class="tab-btn" onclick="switchTab('tab-settings')" id="tabBtnSettings">Settings</button>
+      </div>
+      <div class="shop-content active" id="tab-inventory">
+        <h3 id="lbl-inv-shapes">Your Shapes</h3>
+        <div class="shop-grid" id="invShapes"></div>
+        <h3 id="lbl-inv-boards">Your Boards</h3>
+        <div class="shop-grid" id="invBoards"></div>
+        <h3 id="lbl-inv-bgs">Your Backgrounds</h3>
+        <div class="shop-grid" id="invBGs"></div>
+        <h3 id="lbl-inv-colors">Your Colors</h3>
+        <div class="color-grid" id="invColors"></div>
+      </div>
+      <div class="shop-content" id="tab-shapes"><div class="shop-grid" id="shapeList"></div></div>
+      <div class="shop-content" id="tab-boards"><div class="shop-grid" id="boardList"></div></div>
+      <div class="shop-content" id="tab-backgrounds"><div class="shop-grid" id="bgList"></div></div>
+      <div class="shop-content" id="tab-colors"><div class="color-grid" id="colorList"></div></div>
+      <div class="shop-content" id="tab-settings">
+        <div class="settings-group">
+          <label>SFX Volume: <span id="sfxVolVal">50</span>%</label>
+          <input type="range" id="sfxVolume" min="0" max="100" value="50" oninput="updateVolume('sfx', this.value)">
+        </div>
+        <div class="settings-group">
+          <label>Music Volume: <span id="bgmVolVal">50</span>%</label>
+          <input type="range" id="bgmVolume" min="0" max="100" value="50" oninput="updateVolume('bgm', this.value)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- سجل المباريات -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal-content">
+      <div class="shop-header">
+        <h2>Match History</h2>
+        <span class="close-btn" onclick="closeHistory()">×</span>
+      </div>
+      <div id="historyList" style="text-align: left; padding: 10px;"></div>
+    </div>
+  </div>
+
+  <div id="adModal">
+    <h1>Sponsored Ad</h1>
+    <div id="adTimer">5</div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
