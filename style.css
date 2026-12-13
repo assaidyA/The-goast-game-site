@@ -492,3 +492,50 @@ body::before {
     object-fit: cover;
     object-position: center;
 }
+
+/* ===== ستايلات قسم القصص ===== */
+.story-content {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background: rgba(26, 30, 53, 0.85);
+    border-radius: 15px;
+    border: 1px solid #3d4a8a;
+    line-height: 1.8;
+    font-size: 1.15rem;
+    color: #c9d1f0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+}
+
+.story-content h1 {
+    color: #b06bff;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px #b06bff55;
+}
+
+.story-content .meta {
+    color: #8a93c4;
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #3d4a8a;
+    padding-bottom: 15px;
+}
+
+.story-content p {
+    margin-bottom: 20px;
+}
+
+.story-content ul {
+    margin-left: 20px;
+    margin-bottom: 20px;
+}
+
+.story-content li {
+    margin-bottom: 10px;
+}
+
+.story-content strong {
+    color: #00f3ff;
+}
