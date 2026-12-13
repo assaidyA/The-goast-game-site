@@ -18,23 +18,22 @@ const games = [
         category: 'action',
         url: 'games/action/ironhold/index.html'
     },
-     {
-    id: 'xo',
-    title: 'XO Game',
-    description: 'Play the classic XO game against a friend or AI!',
-    icon: 'games/normal/xo/cover.jpg',
-    category: 'normal', // أو 'puzzle' لو عايزها في قسم الألغاز
-    url: 'games/normal/xo/index.html'
-     },
-         {
+    {
+        id: 'xo',
+        title: 'XO Game',
+        description: 'Play the classic XO game against a friend or AI!',
+        icon: 'games/normal/xo/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/xo/index.html'
+    },
+    {
         id: 'snake',
         title: 'Snake Classic',
         description: 'Eat apples and grow longer without hitting yourself!',
         icon: 'games/normal/snake/cover.jpg',
         category: 'normal',
         url: 'games/normal/snake/index.html'
-    }, 
-  
+    }
 ];
 
 // ============================================================
@@ -127,6 +126,9 @@ function applyLanguage(lang) {
     renderGames();
 }
 
+// ============================================================
+// 🎮 عرض الألعاب
+// ============================================================
 const grid = document.getElementById('gamesGrid');
 const noResults = document.getElementById('noResults');
 const catButtons = document.querySelectorAll('.cat-btn');
@@ -142,8 +144,11 @@ function createCard(game) {
     const a = document.createElement('a');
     a.className = 'game-card';
     a.href = game.url;
+    
     a.innerHTML = `
-     <div class="game-thumb" style="padding: 0; overflow: hidden;"><img src="${game.icon}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${game.title}"></div>   
+        <div class="game-thumb" style="padding: 0; overflow: hidden;">
+            <img src="${game.icon}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${game.title}">
+        </div>
         <div class="game-info">
             <h3>${game.title}</h3>
             <p>${game.description}</p>
