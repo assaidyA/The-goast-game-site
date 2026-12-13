@@ -1,49 +1,83 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" id="htmlRoot">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>📖 Stories - The Ghost</title>
+    <title id="pageTitle">👻 The Ghost</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+    <div class="ghost-bg">
+        <span class="ghost g1">👻</span>
+        <span class="ghost g2">👻</span>
+        <span class="ghost g3">👻</span>
+        <span class="ghost g4">👻</span>
+    </div>
+
     <nav class="navbar">
         <div class="logo">👻 The Ghost</div>
         <ul class="nav-links">
-            <li><a href="index.html">🎮 Games</a></li>
-            <li><a href="stories.html" style="color: #fff; background: #1e2440;">📖 Stories</a></li>
-            <li><a href="index.html#videos">🎬 Videos</a></li>
-            <li><a href="index.html#about">ℹ️ About</a></li>
+            <li><a href="index.html" data-i18n="nav_games">🎮 Games</a></li>
+            <li><a href="stories.html">📖 Stories</a></li> <!-- زرار القصص الجديد -->
+            <li><a href="index.html#videos" data-i18n="nav_videos">🎬 Videos</a></li>
+            <li><a href="index.html#about" data-i18n="nav_about">ℹ️ About</a></li>
         </ul>
-        <button class="lang-btn" onclick="window.location.href='index.html'">🌐 Home</button>
+        <button class="lang-btn" id="langBtn">🌐 AR</button>
     </nav>
 
-    <header class="hero" style="padding: 3rem 1.5rem;">
-        <h1 class="hero-title" style="font-size: 3rem;">📖 Stories</h1>
-        <p class="hero-subtitle">Read amazing stories, articles, and news about gaming.</p>
+    <header class="hero">
+        <h1 class="hero-title">👻 The Ghost</h1>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">Welcome to the world of games — play, enjoy, and watch</p>
+        <div class="hero-buttons">
+            <a href="index.html#games" class="btn btn-primary" data-i18n="hero_btn1">🎮 Start Playing</a>
+            <a href="stories.html" class="btn btn-secondary">📖 Read Stories</a>
+        </div>
     </header>
 
-    <main class="section" style="max-width: 1000px; margin: 0 auto;">
-        <div class="games-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
-            
-            <a href="stories/story1.html" class="game-card">
-                <div class="game-thumb" style="background: linear-gradient(135deg, #1a1e35, #3a3f6b); font-size: 4rem;">🎮</div>
-                <div class="game-info">
-                    <h3>The History of Video Games</h3>
-                    <p>Discover how video games evolved from simple dots to massive 3D worlds.</p>
-                    <span class="game-tag">Article</span>
-                </div>
-            </a>
-
+    <section id="games" class="section">
+        <h2 class="section-title" data-i18n="games_title">🎮 Games</h2>
+        <div class="categories" id="categories">
+            <button class="cat-btn active" data-cat="all" data-i18n="cat_all">All</button>
+            <button class="cat-btn" data-cat="cars" data-i18n="cat_cars">🚗 Cars</button>
+            <button class="cat-btn" data-cat="action" data-i18n="cat_action">🔫 Action</button>
+            <button class="cat-btn" data-cat="normal" data-i18n="cat_normal">🎯 Normal</button>
+            <button class="cat-btn" data-cat="memory" data-i18n="cat_memory">🧠 Memory</button>
+            <button class="cat-btn" data-cat="puzzle" data-i18n="cat_puzzle">🧩 Puzzles</button>
         </div>
-    </main>
 
-    <footer class="footer" style="margin-top: 4rem;">
+        <div class="games-grid" id="gamesGrid"></div>
+        <p class="no-results" id="noResults" style="display:none;" data-i18n="no_games">😕 No games in this category yet</p>
+    </section>
+
+    <section id="videos" class="section videos-section">
+        <h2 class="section-title" data-i18n="videos_title">🎬 Videos</h2>
+        <div class="coming-soon">
+            <span class="cs-icon">🎥</span>
+            <h3 data-i18n="videos_soon">Coming very soon!</h3>
+            <p data-i18n="videos_desc">We will add a videos section here after completing the games.</p>
+        </div>
+    </section>
+
+    <section id="about" class="section about-section">
+        <h2 class="section-title" data-i18n="about_title">ℹ️ About</h2>
+        <p class="about-text" data-i18n="about_desc">
+            Welcome to The Ghost 👻 — a games and videos site I built.
+            Every game here is made with love. Follow me for more content!
+        </p>
+    </section>
+
+    <footer class="footer">
         <div class="footer-content">
             <p class="footer-brand">👻 The Ghost</p>
+            <p class="footer-copy" data-i18n="footer_copy">© All rights reserved</p>
+            <p class="footer-contact">
+                📧 <span data-i18n="footer_contact">Contact me:</span>
+                <a href="mailto:thegoast2026@gmail.com">thegoast2026@gmail.com</a>
+            </p>
         </div>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 </html>
