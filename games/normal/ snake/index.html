@@ -1,1 +1,2499 @@
+<!DOCTYPE html>
+<!-- MIT License
+Copyright (c) 2025 Valentyn Kolesnikov <0009-0003-9608-3364@orcid.org>
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Snake">
+    <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+    <title>Snake</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            max-height: 98vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            color: #764ba2;
+            font-size: 1.6em;
+            margin-bottom: 6px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .snake-logo {
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            min-width: 85px;
+            text-align: center;
+        }
+
+        .info-box.ai-mode {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .game-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .canvas-container {
+            position: relative;
+            margin-bottom: 8px;
+            touch-action: none;
+        }
+
+        canvas {
+            border: 3px solid #764ba2;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background: #1a1a2e;
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            touch-action: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+            align-items: center;
+        }
+
+        .ai-checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .ai-checkbox-container input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn.levels {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .btn.retry {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-content h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .confirm-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .confirm-modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+        }
+
+        .confirm-modal-content h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .confirm-modal-content p {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .level-modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .level-modal-content h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .level-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 2px solid #764ba2;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            color: white;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .level-card.completed {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #059669;
+        }
+
+        .level-card.current {
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            border-color: #ffd700;
+            border-width: 3px;
+        }
+
+        .level-card .level-number {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .level-card .level-name {
+            font-size: 0.85em;
+            margin-bottom: 3px;
+        }
+
+        .level-card .level-score {
+            font-size: 0.75em;
+            opacity: 0.9;
+        }
+
+        .level-card .level-time {
+            margin-top: 3px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .level-modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .mobile-controls {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 8px;
+            max-width: 150px;
+        }
+
+        .mobile-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mobile-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4196 100%);
+        }
+
+        .saved-game-notice {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: bold;
+            animation: slideDown 0.5s ease-out;
+            display: none;
+            font-size: 0.85em;
+        }
+
+        .paused-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+            z-index: 10;
+        }
+
+        .pause-hint {
+            font-size: 0.7em;
+            color: #666;
+            text-align: center;
+            margin-top: 3px;
+        }
+
+        .level-score-info {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 3px;
+            margin-bottom: 3px;
+            font-size: 0.8em;
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shrinkSnake {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-controls {
+                display: grid;
+            }
+
+            h1 {
+                font-size: 1.4em;
+                margin-bottom: 5px;
+            }
+
+            .snake-logo {
+                width: 35px;
+                height: 35px;
+            }
+
+            .info-box {
+                font-size: 0.75em;
+                padding: 3px 6px;
+                min-width: 70px;
+            }
+
+            .levels-grid {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+                gap: 10px;
+            }
+
+            .btn {
+                font-size: 0.8em;
+                padding: 5px 10px;
+            }
+
+            .ai-checkbox-container {
+                font-size: 0.8em;
+                padding: 5px 10px;
+            }
+
+            .game-container {
+                padding: 8px;
+            }
+
+            canvas {
+                max-width: 400px;
+            }
+
+            .pause-hint {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 6px;
+                max-height: 100vh;
+            }
+
+            h1 {
+                font-size: 1.2em;
+                margin-bottom: 4px;
+            }
+
+            .snake-logo {
+                width: 30px;
+                height: 30px;
+            }
+
+            .game-info {
+                gap: 4px;
+                margin-bottom: 6px;
+            }
+
+            .info-box {
+                font-size: 0.7em;
+                padding: 2px 5px;
+                min-width: 60px;
+            }
+
+            canvas {
+                max-width: 350px;
+            }
+
+            .controls {
+                gap: 4px;
+            }
+
+            .btn {
+                flex: 1;
+                min-width: 0;
+                font-size: 0.75em;
+                padding: 4px 6px;
+            }
+
+            .ai-checkbox-container {
+                font-size: 0.75em;
+                padding: 4px 8px;
+            }
+
+            .levels-grid {
+                grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+                gap: 8px;
+            }
+
+            .level-card {
+                padding: 8px;
+            }
+
+            .level-card .level-number {
+                font-size: 1.1em;
+            }
+
+            .level-card .level-name {
+                font-size: 0.7em;
+            }
+
+            .mobile-controls {
+                max-width: 120px;
+            }
+
+            .mobile-btn {
+                padding: 10px;
+                font-size: 1em;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .game-container {
+                padding: 6px;
+            }
+
+            h1 {
+                font-size: 1.3em;
+                margin-bottom: 4px;
+            }
+
+            .snake-logo {
+                width: 32px;
+                height: 32px;
+            }
+
+            .game-info {
+                margin-bottom: 5px;
+                gap: 4px;
+            }
+
+            .info-box {
+                padding: 3px 6px;
+                font-size: 0.75em;
+            }
+
+            .canvas-container {
+                margin-bottom: 5px;
+            }
+
+            canvas {
+                max-width: 420px;
+            }
+
+            .btn {
+                padding: 5px 10px;
+                font-size: 0.8em;
+            }
+
+            .ai-checkbox-container {
+                padding: 5px 10px;
+                font-size: 0.8em;
+            }
+
+            .level-score-info {
+                margin-top: 2px;
+                font-size: 0.75em;
+            }
+        }
+
+        @media (max-height: 600px) {
+            canvas {
+                max-width: 350px;
+            }
+
+            h1 {
+                font-size: 1.2em;
+            }
+
+            .snake-logo {
+                width: 28px;
+                height: 28px;
+            }
+
+            .info-box {
+                font-size: 0.7em;
+                padding: 2px 5px;
+            }
+
+            .btn {
+                padding: 4px 8px;
+                font-size: 0.75em;
+            }
+
+            .ai-checkbox-container {
+                padding: 4px 8px;
+                font-size: 0.75em;
+            }
+        }
+
+        .level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 255, 0, 0.9);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+            z-index: 10;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .level-modal-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .level-modal-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .level-modal-content::-webkit-scrollbar-thumb {
+            background: #764ba2;
+            border-radius: 10px;
+        }
+
+        .level-modal-content::-webkit-scrollbar-thumb:hover {
+            background: #5a3a7e;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 1.8em;
+            color: #764ba2;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="saved-game-notice" id="savedGameNotice">
+            🎮 Game restored! Press "Resume" to continue playing.
+        </div>
+        
+        <div class="game-header">
+            <h1>
+                <svg class="snake-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Snake body -->
+                    <path d="M 30 70 Q 15 70, 15 55 L 15 35 Q 15 20, 30 20 L 50 20 Q 65 20, 65 35 L 65 45 Q 65 60, 80 60 L 85 60 Q 90 60, 90 65 Q 90 70, 85 70 L 70 70 Q 55 70, 55 55 L 55 45 Q 55 30, 40 30 L 35 30 Q 25 30, 25 40 L 25 55 Q 25 60, 30 60 L 45 60" 
+                          fill="#4ade80" 
+                          stroke="#22c55e" 
+                          stroke-width="2"/>
+                    
+                    <!-- Snake head -->
+                    <circle cx="75" cy="65" r="8" fill="#22c55e"/>
+                    
+                    <!-- Eyes -->
+                    <circle cx="73" cy="63" r="2" fill="white"/>
+                    <circle cx="78" cy="63" r="2" fill="white"/>
+                    
+                    <!-- Tongue -->
+                    <path d="M 82 65 L 87 63 M 82 65 L 87 67" 
+                          stroke="#ef4444" 
+                          stroke-width="1.5" 
+                          stroke-linecap="round" 
+                          fill="none"/>
+                    
+                    <!-- Decorative spots -->
+                    <circle cx="30" cy="35" r="2" fill="#22c55e" opacity="0.5"/>
+                    <circle cx="45" cy="25" r="2" fill="#22c55e" opacity="0.5"/>
+                    <circle cx="55" cy="40" r="2" fill="#22c55e" opacity="0.5"/>
+                </svg>
+                Snake
+                <svg class="snake-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="transform: scaleX(-1);">
+                    <!-- Snake body (mirrored) -->
+                    <path d="M 30 70 Q 15 70, 15 55 L 15 35 Q 15 20, 30 20 L 50 20 Q 65 20, 65 35 L 65 45 Q 65 60, 80 60 L 85 60 Q 90 60, 90 65 Q 90 70, 85 70 L 70 70 Q 55 70, 55 55 L 55 45 Q 55 30, 40 30 L 35 30 Q 25 30, 25 40 L 25 55 Q 25 60, 30 60 L 45 60" 
+                          fill="#4ade80" 
+                          stroke="#22c55e" 
+                          stroke-width="2"/>
+                    
+                    <!-- Snake head -->
+                    <circle cx="75" cy="65" r="8" fill="#22c55e"/>
+                    
+                    <!-- Eyes -->
+                    <circle cx="73" cy="63" r="2" fill="white"/>
+                    <circle cx="78" cy="63" r="2" fill="white"/>
+                    
+                    <!-- Tongue -->
+                    <path d="M 82 65 L 87 63 M 82 65 L 87 67" 
+                          stroke="#ef4444" 
+                          stroke-width="1.5" 
+                          stroke-linecap="round" 
+                          fill="none"/>
+                    
+                    <!-- Decorative spots -->
+                    <circle cx="30" cy="35" r="2" fill="#22c55e" opacity="0.5"/>
+                    <circle cx="45" cy="25" r="2" fill="#22c55e" opacity="0.5"/>
+                    <circle cx="55" cy="40" r="2" fill="#22c55e" opacity="0.5"/>
+                </svg>
+            </h1>
+            <div class="game-info">
+                <div class="info-box">Level: <span id="level">1</span>/20</div>
+                <div class="info-box">Score: <span id="score">0</span></div>
+                <div class="info-box">Total: <span id="totalScore">0</span></div>
+                <div class="info-box">Speed: <span id="speed">Normal</span></div>
+                <div class="info-box">Target: <span id="target">10</span> 🍎</div>
+                <div class="info-box ai-mode" id="aiModeIndicator" style="display: none;">AI Mode</div>
+            </div>
+        </div>
+
+        <div class="game-section">
+            <div class="canvas-container">
+                <canvas id="gameCanvas" width="500" height="500"></canvas>
+                <div class="level-complete" id="levelComplete">LEVEL COMPLETE!</div>
+                <div class="paused-overlay" id="pausedOverlay">PAUSED</div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="startBtn">Start Game</button>
+                <button class="btn" id="pauseBtn" disabled>Pause</button>
+                <button class="btn levels" id="levelsBtn">Select Level</button>
+                <div class="ai-checkbox-container">
+                    <input type="checkbox" id="aiModeCheckbox">
+                    <label for="aiModeCheckbox">AI Mode</label>
+                </div>
+            </div>
+
+            <div class="pause-hint">Press Space or P to pause/resume</div>
+
+            <div class="level-score-info">
+                <span id="levelScoreDisplay">Level Score: 0</span>
+                <span id="bestScoreDisplay">Best: --</span>
+            </div>
+
+            <div class="mobile-controls">
+                <div></div>
+                <button class="mobile-btn" data-direction="up">↑</button>
+                <div></div>
+                <button class="mobile-btn" data-direction="left">←</button>
+                <button class="mobile-btn" data-direction="down">↓</button>
+                <button class="mobile-btn" data-direction="right">→</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Game Over!</h2>
+            <p id="modalMessage">Your score: <span id="finalScore">0</span></p>
+            <div class="modal-buttons">
+                <button class="btn" id="modalContinueBtn">Continue</button>
+                <button class="btn" id="modalMenuBtn">Main Menu</button>
+                <button class="btn retry" id="modalRetryBtn">Retry Level</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="levelSelectModal">
+        <div class="level-modal-content">
+            <span class="close-btn" id="closeLevelModal">&times;</span>
+            <h2>Select Level</h2>
+            <div class="levels-grid" id="levelsGrid">
+                <!-- Level cards will be added dynamically -->
+            </div>
+            <div class="level-modal-buttons">
+                <button class="btn" id="resetBtn">Reset All</button>
+                <button class="btn" id="closeLevelBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-modal-content">
+            <h3>Reset All Progress?</h3>
+            <p>This will delete all your progress and scores. This action cannot be undone.</p>
+            <div class="confirm-buttons">
+                <button class="btn" id="confirmNo">Cancel</button>
+                <button class="btn" id="confirmYes">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class SnakeGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.gridSize = 20;
+                this.tileCount = this.canvas.width / this.gridSize;
+                
+                // AI Mode
+                this.aiMode = false;
+                this.aiPath = [];
+                this.aiRetryCount = 0;
+                this.aiGameLoopTimeout = null;
+                
+                // Check if mobile device
+                this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+                               window.innerWidth <= 768;
+                
+                // Touch control properties
+                this.touchStartX = 0;
+                this.touchStartY = 0;
+                this.touchEndX = 0;
+                this.touchEndY = 0;
+                this.minSwipeDistance = 10;
+                this.swipeRatio = 0.5;
+                
+                // Animation properties
+                this.animationProgress = 1;
+                this.lastUpdateTime = 0;
+                this.frameRate = 60;
+                this.animationSpeed = 0.15;
+                
+                // Snake shrinking animation
+                this.shrinkAnimation = {
+                    active: false,
+                    progress: 0,
+                    segments: [],
+                    duration: 1500
+                };
+                
+                // Initialize obstacles array first
+                this.obstacles = [];
+                
+                // Track current level for retry
+                this.currentLevelStart = 1;
+                this.totalScoreAtLevelStart = 0;
+                
+                // Corner exclusion zone
+                this.cornerExclusionSize = 2;
+                
+                // Time tracking
+                this.levelStartTime = 0;
+                this.levelTimes = {};
+                
+                this.initializeGame();
+                this.loadState();
+                this.checkSavedGame();
+                this.checkSavedDialog();
+                this.setupEventListeners();
+                this.setupTouchControls();
+                this.updateLevelModal();
+                this.startAnimationLoop();
+            }
+
+            initializeGame() {
+                this.snake = [
+                    {x: 12, y: 12}
+                ];
+                this.previousSnake = [...this.snake];
+                this.direction = {x: 0, y: 0};
+                this.nextDirection = {x: 0, y: 0};
+                this.food = this.generateFood();
+                this.score = 0;
+                this.levelScore = 0;
+                this.totalScore = 0;
+                this.totalScoreAtLevelStart = 0;
+                this.level = 1;
+                this.gameRunning = false;
+                this.gamePaused = false;
+                this.gameSpeed = 100;
+                this.targetScore = 10;
+                this.foodEaten = 0;
+                
+                // Level configurations
+                this.levels = this.generateLevels();
+                
+                // Special items
+                this.specialFood = null;
+                
+                if (!this.obstacles) {
+                    this.obstacles = [];
+                }
+                
+                this.updateDisplay();
+            }
+
+            generateLevels() {
+                const levels = [];
+                for (let i = 1; i <= 20; i++) {
+                    let baseSpeed = Math.max(50, 150 - i * 4);
+                    
+                    if (this.isMobile) {
+                        const reductionFactor = 1.2 + (i - 1) * (0.1 / 19);
+                        baseSpeed = Math.round(baseSpeed * reductionFactor);
+                    }
+                    
+                    levels.push({
+                        level: i,
+                        name: this.getLevelName(i),
+                        targetFood: 10 + Math.floor(i * 1.2),
+                        speed: baseSpeed,
+                        obstacles: i > 5 ? Math.floor(i / 2) : 0,
+                        specialFoodChance: Math.min(0.3, 0.1 + i * 0.01),
+                        speedName: i <= 5 ? 'Slow' : i <= 10 ? 'Normal' : i <= 15 ? 'Fast' : 'Extreme',
+                        bonusMultiplier: 1 + (i - 1) * 0.1
+                    });
+                }
+                return levels;
+            }
+
+            getLevelName(level) {
+                const names = [
+                    'Garden', 'Meadow', 'Forest', 'Desert', 'Ocean',
+                    'Mountain', 'Cave', 'Volcano', 'Arctic', 'Jungle',
+                    'Swamp', 'Canyon', 'Temple', 'Castle', 'Dungeon',
+                    'Sky', 'Space', 'Dimension', 'Chaos', 'Master'
+                ];
+                return names[level - 1] || `Level ${level}`;
+            }
+
+            loadState() {
+                const savedState = localStorage.getItem('snakeGameState');
+                if (savedState) {
+                    try {
+                        const state = JSON.parse(savedState);
+                        this.highScore = state.highScore || 0;
+                        this.unlockedLevels = 20;
+                        this.levelScores = state.levelScores || {};
+                        this.levelTimes = state.levelTimes || {};
+                    } catch (e) {
+                        this.initializeEmptyState();
+                    }
+                } else {
+                    this.initializeEmptyState();
+                }
+            }
+
+            initializeEmptyState() {
+                this.highScore = 0;
+                this.unlockedLevels = 20;
+                this.levelScores = {};
+                this.levelTimes = {};
+            }
+
+            saveState() {
+                // Don't save state if in AI mode
+                if (this.aiMode) return;
+                
+                const state = {
+                    highScore: this.highScore,
+                    unlockedLevels: this.unlockedLevels,
+                    levelScores: this.levelScores,
+                    levelTimes: this.levelTimes
+                };
+                localStorage.setItem('snakeGameState', JSON.stringify(state));
+            }
+
+            saveGameSession() {
+                // Don't save session if in AI mode
+                if (!this.gameRunning || this.aiMode) return;
+                
+                const gameSession = {
+                    snake: this.snake,
+                    direction: this.direction,
+                    nextDirection: this.nextDirection,
+                    food: this.food,
+                    specialFood: this.specialFood,
+                    score: this.score,
+                    levelScore: this.levelScore,
+                    totalScore: this.totalScore,
+                    totalScoreAtLevelStart: this.totalScoreAtLevelStart,
+                    level: this.level,
+                    foodEaten: this.foodEaten,
+                    obstacles: this.obstacles,
+                    currentLevelStart: this.currentLevelStart,
+                    levelStartTime: this.levelStartTime,
+                    timestamp: Date.now()
+                };
+                
+                localStorage.setItem('snakeGameSession', JSON.stringify(gameSession));
+            }
+
+            saveDialogState() {
+                // Don't save dialog state if in AI mode
+                if (this.aiMode) return;
+                
+                const dialogState = {
+                    isShowing: true,
+                    level: this.level,
+                    levelScore: this.levelScore,
+                    totalScore: this.totalScore,
+                    currentLevelStart: this.currentLevelStart,
+                    totalScoreAtLevelStart: this.totalScoreAtLevelStart,
+                    timestamp: Date.now()
+                };
+                
+                localStorage.setItem('snakeGameDialog', JSON.stringify(dialogState));
+            }
+
+            checkSavedDialog() {
+                const savedDialog = localStorage.getItem('snakeGameDialog');
+                if (savedDialog) {
+                    try {
+                        const dialog = JSON.parse(savedDialog);
+                        // Check if dialog was saved within last 100 days
+                        if (Date.now() - dialog.timestamp < 3600000 * 24 * 100) {
+                            this.level = dialog.level;
+                            this.levelScore = dialog.levelScore;
+                            this.totalScore = dialog.totalScore;
+                            this.currentLevelStart = dialog.currentLevelStart;
+                            this.totalScoreAtLevelStart = dialog.totalScoreAtLevelStart;
+
+                            this.loadLevel(this.level, false);
+                            this.updateDisplay();
+                            this.updateBestScore();
+                            
+                            // Show the game over modal
+                            this.showModal('Game Over!', `Level ${this.level} Score: ${this.levelScore}<br>Total Score: ${this.totalScore}`, true);
+                        }
+                    } catch (e) {
+                        localStorage.removeItem('snakeGameDialog');
+                    }
+                }
+            }
+
+            checkSavedGame() {
+                const savedSession = localStorage.getItem('snakeGameSession');
+                if (savedSession) {
+                    try {
+                        const session = JSON.parse(savedSession);
+                        if (Date.now() - session.timestamp < 3600000 * 24 * 100) {
+                            this.snake = session.snake;
+                            this.previousSnake = [...this.snake];
+                            this.direction = session.direction;
+                            this.nextDirection = session.nextDirection || session.direction;
+                            this.food = session.food;
+                            this.specialFood = session.specialFood;
+                            this.score = session.score || 0;
+                            this.levelScore = session.levelScore || 0;
+                            this.totalScore = session.totalScore || 0;
+                            this.totalScoreAtLevelStart = session.totalScoreAtLevelStart || 0;
+                            this.level = session.level;
+                            this.foodEaten = session.foodEaten;
+                            this.obstacles = session.obstacles || [];
+                            this.currentLevelStart = session.currentLevelStart || this.level;
+                            this.levelStartTime = session.levelStartTime || Date.now();
+                            
+                            this.gameRunning = true;
+                            this.gamePaused = true;
+                            
+                            this.updateDisplay();
+                            this.loadLevel(this.level, false);
+                            document.getElementById('startBtn').style.display = 'none';
+                            document.getElementById('pauseBtn').disabled = false;
+                            document.getElementById('pauseBtn').textContent = 'Resume';
+                            document.getElementById('pausedOverlay').style.display = 'block';
+                            
+                            document.getElementById('savedGameNotice').style.display = 'block';
+                            setTimeout(() => {
+                                document.getElementById('savedGameNotice').style.display = 'none';
+                            }, 3000);
+                        } else {
+                            localStorage.removeItem('snakeGameSession');
+                        }
+                    } catch (e) {
+                        localStorage.removeItem('snakeGameSession');
+                    }
+                }
+            }
+
+            // --------- AI HELPERS (new/improved) ----------
+            posKey(pos) {
+                return `${pos.x},${pos.y}`;
+            }
+
+            isInside(x, y) {
+                return x >= 0 && x < this.tileCount && y >= 0 && y < this.tileCount;
+            }
+
+            cloneSnake(snake) {
+                return snake.map(s => ({ x: s.x, y: s.y }));
+            }
+
+            isCellBlocked(x, y, snakeBody, allowTail = false) {
+                // Obstacles
+                if (this.obstacles && this.obstacles.some(o => o.x === x && o.y === y)) return true;
+                // Snake body
+                for (let i = 0; i < snakeBody.length; i++) {
+                    const seg = snakeBody[i];
+                    // If allowTail and it's the tail cell, treat as free
+                    const isTail = i === snakeBody.length - 1;
+                    if (seg.x === x && seg.y === y) {
+                        if (allowTail && isTail) return false;
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            neighborsOf(pos) {
+                return [
+                    { x: pos.x + 1, y: pos.y },
+                    { x: pos.x - 1, y: pos.y },
+                    { x: pos.x, y: pos.y + 1 },
+                    { x: pos.x, y: pos.y - 1 }
+                ].filter(n => this.isInside(n.x, n.y));
+            }
+
+            // A* with option to treat tail as passable target
+            findPath(start, target, allowTail = false, snakeOverride = null) {
+                const snakeBody = snakeOverride ? this.cloneSnake(snakeOverride) : this.cloneSnake(this.snake);
+                const open = [];
+                const cameFrom = new Map();
+                const g = new Map();
+                const f = new Map();
+
+                const h = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+
+                const startKey = this.posKey(start);
+                open.push({ ...start });
+                g.set(startKey, 0);
+                f.set(startKey, h(start, target));
+
+                const inOpen = (p) => open.findIndex(o => o.x === p.x && o.y === p.y);
+
+                while (open.length > 0) {
+                    // Get node with smallest f
+                    let bestIdx = 0;
+                    for (let i = 1; i < open.length; i++) {
+                        const ki = this.posKey(open[i]);
+                        const kb = this.posKey(open[bestIdx]);
+                        if (f.get(ki) < f.get(kb)) bestIdx = i;
+                    }
+                    const current = open.splice(bestIdx, 1)[0];
+                    const cKey = this.posKey(current);
+
+                    if (current.x === target.x && current.y === target.y) {
+                        // Reconstruct path
+                        const path = [];
+                        let curK = cKey;
+                        let cur = current;
+                        while (cameFrom.has(curK)) {
+                            path.unshift(cur);
+                            cur = cameFrom.get(curK);
+                            curK = this.posKey(cur);
+                        }
+                        return path;
+                    }
+
+                    const neigh = this.neighborsOf(current);
+                    for (const nb of neigh) {
+                        // allow stepping onto tail if allowed
+                        const blocked = this.isCellBlocked(nb.x, nb.y, snakeBody, allowTail && nb.x === target.x && nb.y === target.y ? true : false);
+                        if (blocked) continue;
+
+                        const nKey = this.posKey(nb);
+                        const tentative = g.get(cKey) + 1;
+                        if (!g.has(nKey) || tentative < g.get(nKey)) {
+                            cameFrom.set(nKey, current);
+                            g.set(nKey, tentative);
+                            f.set(nKey, tentative + h(nb, target));
+                            if (inOpen(nb) === -1) open.push(nb);
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // BFS existence check from start to goal, with body occupancy and optional allowTailGoal
+            pathExists(start, goal, snakeBody, allowTailGoal = true) {
+                const q = [ { ...start } ];
+                const visited = new Set([ this.posKey(start) ]);
+                const goalKey = this.posKey(goal);
+                while (q.length) {
+                    const cur = q.shift();
+                    if (cur.x === goal.x && cur.y === goal.y) return true;
+                    for (const nb of this.neighborsOf(cur)) {
+                        const nbKey = this.posKey(nb);
+                        if (visited.has(nbKey)) continue;
+                        // Blocked except we allow stepping onto goal if allowTailGoal
+                        let blocked = this.isCellBlocked(nb.x, nb.y, snakeBody, allowTailGoal && nbKey === goalKey);
+                        if (blocked) continue;
+                        visited.add(nbKey);
+                        q.push(nb);
+                    }
+                }
+                return false;
+            }
+
+            // Count reachable free cells from start given current occupancy
+            floodFillReachableCount(start, snakeBody) {
+                const startKey = this.posKey(start);
+                const q = [ start ];
+                const visited = new Set([ startKey ]);
+                let count = 0;
+                while (q.length) {
+                    const cur = q.shift();
+                    count++;
+                    for (const nb of this.neighborsOf(cur)) {
+                        const nbKey = this.posKey(nb);
+                        if (visited.has(nbKey)) continue;
+                        if (this.isCellBlocked(nb.x, nb.y, snakeBody, false)) continue;
+                        visited.add(nbKey);
+                        q.push(nb);
+                    }
+                }
+                return count;
+            }
+
+            // Simulate moving along a path to target as if target is food (grow on last step)
+            simulatePath(path) {
+                let simSnake = this.cloneSnake(this.snake);
+                for (let i = 0; i < path.length; i++) {
+                    const step = path[i];
+                    // move head
+                    simSnake.unshift({ x: step.x, y: step.y });
+                    // If last step (eat), grow (do not pop). Otherwise, tail moves.
+                    if (i < path.length - 1) {
+                        simSnake.pop();
+                    }
+                }
+                return simSnake;
+            }
+
+            // Check safety: after eating on this path, ensure head can reach tail
+            isPathSafe(path) {
+                if (!path || path.length === 0) return false;
+                const simSnake = this.simulatePath(path);
+                const simHead = simSnake[0];
+                const simTail = simSnake[simSnake.length - 1];
+                // After eating, ensure there is a path from head to tail (tail cell allowed)
+                return this.pathExists(simHead, simTail, simSnake, true);
+            }
+
+            getSafePathToTarget(target) {
+                const head = this.snake[0];
+                const path = this.findPath(head, target, false);
+                if (!path) return null;
+                return this.isPathSafe(path) ? path : null;
+            }
+
+            // --------- AI Logic (improved) ----------
+            calculateAIMove() {
+                const head = this.snake[0];
+
+                // Try special food first if it's closer AND safe
+                let chosenPath = null;
+                if (this.specialFood) {
+                    const distFood = Math.abs(head.x - this.food.x) + Math.abs(head.y - this.food.y);
+                    const distSpecial = Math.abs(head.x - this.specialFood.x) + Math.abs(head.y - this.specialFood.y);
+                    const pathSpecial = this.getSafePathToTarget(this.specialFood);
+                    const pathFood = this.getSafePathToTarget(this.food);
+                    // Prefer any safe path; if both, prefer the shorter; slight bias to special
+                    if (pathSpecial && (!pathFood || pathSpecial.length <= pathFood.length + 1 || distSpecial < distFood)) {
+                        chosenPath = pathSpecial;
+                    } else if (pathFood) {
+                        chosenPath = pathFood;
+                    }
+                } else {
+                    // Only normal food
+                    chosenPath = this.getSafePathToTarget(this.food);
+                }
+
+                if (chosenPath && chosenPath.length > 0) {
+                    // Follow safe path to food
+                    const nextPos = chosenPath[0];
+                    const dx = nextPos.x - head.x;
+                    const dy = nextPos.y - head.y;
+                    if (!(dx === -this.direction.x && dy === -this.direction.y)) {
+                        this.nextDirection = { x: dx, y: dy };
+                        return;
+                    }
+                }
+
+                // If no safe path to food, try to follow tail (survival mode)
+                const tail = this.snake[this.snake.length - 1];
+                // When moving to tail, allow stepping onto tail (it will move)
+                const pathToTail = this.findPath(head, tail, true);
+                if (pathToTail && pathToTail.length > 0) {
+                    const nextPos = pathToTail[0];
+                    const dx = nextPos.x - head.x;
+                    const dy = nextPos.y - head.y;
+                    if (!(dx === -this.direction.x && dy === -this.direction.y)) {
+                        this.nextDirection = { x: dx, y: dy };
+                        return;
+                    }
+                }
+
+                // Fallback: choose any safe move maximizing future freedom
+                const possibleMoves = [
+                    { x: 1, y: 0 },
+                    { x: -1, y: 0 },
+                    { x: 0, y: 1 },
+                    { x: 0, y: -1 }
+                ];
+
+                let bestMove = null;
+                let bestScore = -Infinity;
+
+                for (const move of possibleMoves) {
+                    // Skip opposite direction
+                    if (move.x === -this.direction.x && move.y === -this.direction.y) continue;
+                    const newPos = { x: head.x + move.x, y: head.y + move.y };
+                    // Check board bounds and immediate collision
+                    if (!this.isInside(newPos.x, newPos.y)) continue;
+                    if (this.isCellBlocked(newPos.x, newPos.y, this.snake, false)) continue;
+
+                    // Build simulated snake after making this single move
+                    const simSnake = this.cloneSnake(this.snake);
+                    simSnake.unshift({ x: newPos.x, y: newPos.y });
+                    const eatsNormal = (newPos.x === this.food.x && newPos.y === this.food.y);
+                    const eatsSpecial = (this.specialFood && newPos.x === this.specialFood.x && newPos.y === this.specialFood.y);
+                    if (!eatsNormal && !eatsSpecial) {
+                        simSnake.pop();
+                    }
+                    // Score this move by reachable space and distance to tail (encourage following tail)
+                    const reach = this.floodFillReachableCount(simSnake[0], simSnake);
+                    const tailDist = Math.abs(simSnake[0].x - simSnake[simSnake.length - 1].x) + Math.abs(simSnake[0].y - simSnake[simSnake.length - 1].y);
+                    // Also lightly encourage moving closer to food only if it's safe later
+                    const foodDist = Math.abs(simSnake[0].x - this.food.x) + Math.abs(simSnake[0].y - this.food.y);
+                    const score = reach * 10 - foodDist * 0.5 + tailDist * 0.2;
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = move;
+                    }
+                }
+
+                if (bestMove) {
+                    this.nextDirection = bestMove;
+                } else {
+                    // Last resort: keep direction if possible
+                    const fallback = { x: head.x + this.direction.x, y: head.y + this.direction.y };
+                    if (this.isInside(fallback.x, fallback.y) && !this.isCellBlocked(fallback.x, fallback.y, this.snake, false)) {
+                        this.nextDirection = { ...this.direction };
+                    } else {
+                        // Try any non-opposite move that is not instantly fatal
+                        for (const move of possibleMoves) {
+                            if (move.x === -this.direction.x && move.y === -this.direction.y) continue;
+                            const np = { x: head.x + move.x, y: head.y + move.y };
+                            if (this.isInside(np.x, np.y) && !this.isCellBlocked(np.x, np.y, this.snake, false)) {
+                                this.nextDirection = move;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            setupTouchControls() {
+                this.canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    this.touchStartX = touch.clientX;
+                    this.touchStartY = touch.clientY;
+                }, { passive: false });
+
+                this.canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+
+                this.canvas.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    const touch = e.changedTouches[0];
+                    this.touchEndX = touch.clientX;
+                    this.touchEndY = touch.clientY;
+                    this.handleSwipe();
+                }, { passive: false });
+
+                const gameContainer = document.querySelector('.game-container');
+                let containerTouchStartX = 0;
+                let containerTouchStartY = 0;
+
+                gameContainer.addEventListener('touchstart', (e) => {
+                    if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'CANVAS') {
+                        const touch = e.touches[0];
+                        containerTouchStartX = touch.clientX;
+                        containerTouchStartY = touch.clientY;
+                    }
+                }, { passive: true });
+
+                gameContainer.addEventListener('touchend', (e) => {
+                    if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'CANVAS') {
+                        const touch = e.changedTouches[0];
+                        const deltaX = touch.clientX - containerTouchStartX;
+                        const deltaY = touch.clientY - containerTouchStartY;
+                        
+                        if (Math.abs(deltaX) > this.minSwipeDistance || Math.abs(deltaY) > this.minSwipeDistance) {
+                            this.touchStartX = containerTouchStartX;
+                            this.touchStartY = containerTouchStartY;
+                            this.touchEndX = touch.clientX;
+                            this.touchEndY = touch.clientY;
+                            this.handleSwipe();
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            handleSwipe() {
+                if (!this.gameRunning || this.gamePaused || this.aiMode) return;
+
+                const deltaX = this.touchEndX - this.touchStartX;
+                const deltaY = this.touchEndY - this.touchStartY;
+                const absDeltaX = Math.abs(deltaX);
+                const absDeltaY = Math.abs(deltaY);
+                
+                if (absDeltaX < this.minSwipeDistance && absDeltaY < this.minSwipeDistance) {
+                    return;
+                }
+
+                if (absDeltaX > absDeltaY * this.swipeRatio) {
+                    if (deltaX > 0) {
+                        if (this.direction.x === 0) {
+                            this.nextDirection = {x: 1, y: 0};
+                        }
+                    } else {
+                        if (this.direction.x === 0) {
+                            this.nextDirection = {x: -1, y: 0};
+                        }
+                    }
+                } else if (absDeltaY > absDeltaX * this.swipeRatio) {
+                    if (deltaY > 0) {
+                        if (this.direction.y === 0) {
+                            this.nextDirection = {x: 0, y: 1};
+                        }
+                    } else {
+                        if (this.direction.y === 0) {
+                            this.nextDirection = {x: 0, y: -1};
+                        }
+                    }
+                }
+            }
+
+            setupEventListeners() {
+                document.addEventListener('keydown', (e) => this.handleKeyPress(e));
+                
+                document.getElementById('startBtn').addEventListener('click', () => this.startGame());
+                document.getElementById('pauseBtn').addEventListener('click', () => this.togglePause());
+                document.getElementById('resetBtn').addEventListener('click', () => this.showConfirmModal());
+                document.getElementById('levelsBtn').addEventListener('click', () => this.showLevelModal());
+                document.getElementById('modalRetryBtn').addEventListener('click', () => {
+                    this.closeModal();
+                    this.retryLevel();
+                });
+                document.getElementById('modalContinueBtn').addEventListener('click', () => {
+                    this.closeModal();
+                    this.continueFromLevel();
+                });
+                document.getElementById('modalMenuBtn').addEventListener('click', () => {
+                    this.closeModal();
+                    this.resetToMenu();
+                });
+                
+                document.getElementById('closeLevelModal').addEventListener('click', () => this.closeLevelModal());
+                document.getElementById('closeLevelBtn').addEventListener('click', () => this.closeLevelModal());
+                
+                document.getElementById('confirmYes').addEventListener('click', () => {
+                    this.closeConfirmModal();
+                    this.resetGame();
+                });
+                document.getElementById('confirmNo').addEventListener('click', () => {
+                    this.closeConfirmModal();
+                });
+                
+                // AI Mode checkbox
+                document.getElementById('aiModeCheckbox').addEventListener('change', (e) => {
+                    this.aiMode = e.target.checked;
+                    document.getElementById('aiModeIndicator').style.display = 'none';
+                    
+                    // Hide mobile controls in AI mode
+                    if (this.aiMode) {
+                        document.querySelector('.mobile-controls').style.display = 'none';
+                    } else if (this.isMobile) {
+                        document.querySelector('.mobile-controls').style.display = 'grid';
+                    }
+                });
+                
+                document.querySelectorAll('.mobile-btn').forEach(btn => {
+                    btn.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        const direction = btn.dataset.direction;
+                        this.handleMobileControl(direction);
+                    });
+                });
+                
+                window.addEventListener('beforeunload', () => {
+                    this.saveGameSession();
+                });
+                
+                setInterval(() => {
+                    this.saveGameSession();
+                }, 10000);
+            }
+
+            handleKeyPress(e) {
+                if (e.key === 'Enter') {
+                    const modal = document.getElementById('gameOverModal');
+                    const retryBtn = document.getElementById('modalRetryBtn');
+                    if (modal.style.display === 'flex' && retryBtn.style.display !== 'none') {
+                        e.preventDefault();
+                        this.closeModal();
+                        this.retryLevel();
+                        return;
+                    }
+                }
+
+                if (e.key === ' ' || e.key === 'p' || e.key === 'P') {
+                    e.preventDefault();
+                    if (this.gameRunning) {
+                        this.togglePause();
+                    }
+                    return;
+                }
+
+                if (!this.gameRunning || this.gamePaused || this.aiMode) return;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        if (this.direction.y === 0) {
+                            this.nextDirection = {x: 0, y: -1};
+                        }
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        if (this.direction.y === 0) {
+                            this.nextDirection = {x: 0, y: 1};
+                        }
+                        break;
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        if (this.direction.x === 0) {
+                            this.nextDirection = {x: -1, y: 0};
+                        }
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        if (this.direction.x === 0) {
+                            this.nextDirection = {x: 1, y: 0};
+                        }
+                        break;
+                }
+            }
+
+            handleMobileControl(direction) {
+                if (!this.gameRunning || this.gamePaused || this.aiMode) return;
+                
+                switch(direction) {
+                    case 'up':
+                        if (this.direction.y === 0) {
+                            this.nextDirection = {x: 0, y: -1};
+                        }
+                        break;
+                    case 'down':
+                        if (this.direction.y === 0) {
+                            this.nextDirection = {x: 0, y: 1};
+                        }
+                        break;
+                    case 'left':
+                        if (this.direction.x === 0) {
+                            this.nextDirection = {x: -1, y: 0};
+                        }
+                        break;
+                    case 'right':
+                        if (this.direction.x === 0) {
+                            this.nextDirection = {x: 1, y: 0};
+                        }
+                        break;
+                }
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            startGame() {
+                if (this.gameRunning && !this.gamePaused) return;
+                
+                localStorage.removeItem('snakeGameSession');
+                localStorage.removeItem('snakeGameDialog');
+                
+                this.initializeGame();
+                this.gameRunning = true;
+                this.gamePaused = false;
+                this.direction = {x: 1, y: 0};
+                this.nextDirection = {x: 1, y: 0};
+                this.currentLevelStart = 1;
+                this.levelScore = 0;
+                this.totalScore = 0;
+                this.totalScoreAtLevelStart = 0;
+                this.levelStartTime = Date.now();
+                this.aiRetryCount = 0;
+                
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('pausedOverlay').style.display = 'none';
+                document.getElementById('savedGameNotice').style.display = 'none';
+                
+                this.loadLevel(this.level, true);
+                this.updateBestScore();
+                this.gameLoop();
+            }
+
+            startFromLevel(levelNum) {
+                if (levelNum < 1 || levelNum > 20) return;
+                
+                localStorage.removeItem('snakeGameSession');
+                localStorage.removeItem('snakeGameDialog');
+                
+                this.initializeGame();
+                this.level = levelNum;
+                this.currentLevelStart = levelNum;
+                this.levelScore = 0;
+                this.totalScore = 0;
+                this.totalScoreAtLevelStart = 0;
+                this.score = 0;
+                this.gameRunning = true;
+                this.gamePaused = false;
+                this.direction = {x: 1, y: 0};
+                this.nextDirection = {x: 1, y: 0};
+                this.levelStartTime = Date.now();
+                this.aiRetryCount = 0;
+                
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('pausedOverlay').style.display = 'none';
+                
+                this.loadLevel(this.level, true);
+                this.updateBestScore();
+                this.closeLevelModal();
+                this.gameLoop();
+            }
+
+            retryLevel() {
+                localStorage.removeItem('snakeGameSession');
+                localStorage.removeItem('snakeGameDialog');
+                
+                // Clear any existing game loop timeout
+                if (this.aiGameLoopTimeout) {
+                    clearTimeout(this.aiGameLoopTimeout);
+                    this.aiGameLoopTimeout = null;
+                }
+                
+                this.snake = [{x: 12, y: 12}];
+                this.previousSnake = [...this.snake];
+                this.direction = {x: 1, y: 0};
+                this.nextDirection = {x: 1, y: 0};
+                this.levelScore = 0;
+                this.foodEaten = 0;
+                this.specialFood = null;
+                this.gamePaused = false;
+                this.gameRunning = true;
+                this.levelStartTime = Date.now();
+                
+                this.totalScore = this.totalScoreAtLevelStart;
+                
+                this.obstacles = [];
+                const levelConfig = this.levels[this.level - 1];
+                if (levelConfig.obstacles > 0) {
+                    for (let i = 0; i < levelConfig.obstacles; i++) {
+                        this.obstacles.push(this.generateObstacle());
+                    }
+                }
+                this.gameSpeed = levelConfig.speed;
+                
+                this.food = this.generateFood();
+                
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('pauseBtn').textContent = 'Pause';
+                document.getElementById('pausedOverlay').style.display = 'none';
+                
+                this.updateDisplay();
+                this.updateBestScore();
+                this.gameLoop();
+            }
+
+            aiRetryLevel() {
+                // Clear any existing game loop timeout
+                if (this.aiGameLoopTimeout) {
+                    clearTimeout(this.aiGameLoopTimeout);
+                    this.aiGameLoopTimeout = null;
+                }
+                
+                // AI automatic retry without modal
+                this.aiRetryCount++;
+                console.log(`AI Retry #${this.aiRetryCount} for Level ${this.level}`);
+                
+                this.snake = [{x: 12, y: 12}];
+                this.previousSnake = [...this.snake];
+                this.direction = {x: 1, y: 0};
+                this.nextDirection = {x: 1, y: 0};
+                this.levelScore = 0;
+                this.foodEaten = 0;
+                this.specialFood = null;
+                this.gamePaused = false;
+                this.gameRunning = true;
+                this.levelStartTime = Date.now();
+                
+                this.totalScore = this.totalScoreAtLevelStart;
+                
+                this.obstacles = [];
+                const levelConfig = this.levels[this.level - 1];
+                if (levelConfig.obstacles > 0) {
+                    for (let i = 0; i < levelConfig.obstacles; i++) {
+                        this.obstacles.push(this.generateObstacle());
+                    }
+                }
+                this.gameSpeed = levelConfig.speed;
+                
+                this.food = this.generateFood();
+                
+                this.updateDisplay();
+                this.updateBestScore();
+                
+                // Small delay before restarting
+                setTimeout(() => {
+                    this.gameLoop();
+                }, 500);
+            }
+
+            continueFromLevel() {
+                this.startFromLevel(Math.min(this.level + 1, 20));
+            }
+
+            resetToMenu() {
+                localStorage.removeItem('snakeGameDialog');
+                this.initializeGame();
+                document.getElementById('startBtn').style.display = 'inline-block';
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('pauseBtn').textContent = 'Pause';
+                document.getElementById('pausedOverlay').style.display = 'none';
+                document.getElementById('levelScoreDisplay').textContent = 'Level Score: 0';
+                document.getElementById('bestScoreDisplay').textContent = 'Best: --';
+            }
+
+            loadLevel(levelNum, resetSnake = true) {
+                const levelConfig = this.levels[levelNum - 1];
+                this.gameSpeed = levelConfig.speed;
+                this.targetScore = levelConfig.targetFood;
+                
+                if (resetSnake) {
+                    this.foodEaten = 0;
+                    this.levelScore = 0;
+                    this.totalScoreAtLevelStart = this.totalScore;
+                    this.snake = [{x: 12, y: 12}];
+                    this.previousSnake = [...this.snake];
+                    this.levelStartTime = Date.now();
+                    
+                    this.obstacles = [];
+                    if (levelConfig.obstacles > 0) {
+                        for (let i = 0; i < levelConfig.obstacles; i++) {
+                            this.obstacles.push(this.generateObstacle());
+                        }
+                    }
+                    
+                    this.food = this.generateFood();
+                }
+                
+                document.getElementById('level').textContent = levelNum;
+                document.getElementById('speed').textContent = levelConfig.speedName + (this.isMobile ? ' (Mobile)' : '');
+                document.getElementById('target').textContent = levelConfig.targetFood;
+            }
+
+            togglePause() {
+                if (!this.gameRunning) return;
+                
+                this.gamePaused = !this.gamePaused;
+                document.getElementById('pauseBtn').textContent = this.gamePaused ? 'Resume' : 'Pause';
+                document.getElementById('pausedOverlay').style.display = this.gamePaused ? 'block' : 'none';
+                
+                if (!this.gamePaused) {
+                    this.gameLoop();
+                }
+            }
+
+            showConfirmModal() {
+                if (this.gameRunning && !this.gamePaused) {
+                    this.togglePause();
+                }
+                document.getElementById('confirmModal').style.display = 'flex';
+            }
+
+            closeConfirmModal() {
+                document.getElementById('confirmModal').style.display = 'none';
+            }
+
+            resetGame() {
+                localStorage.removeItem('snakeGameSession');
+                localStorage.removeItem('snakeGameState');
+                localStorage.removeItem('snakeGameDialog');
+                this.obstacles = [];
+                this.initializeEmptyState();
+                this.initializeGame();
+                document.getElementById('startBtn').style.display = 'inline-block';
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('pauseBtn').textContent = 'Pause';
+                document.getElementById('pausedOverlay').style.display = 'none';
+                document.getElementById('savedGameNotice').style.display = 'none';
+                document.getElementById('levelScoreDisplay').textContent = 'Level Score: 0';
+                document.getElementById('bestScoreDisplay').textContent = 'Best: --';
+                this.updateLevelModal();
+            }
+
+            showLevelModal() {
+                if (this.gameRunning && !this.gamePaused && !this.aiMode) {
+                    this.togglePause();
+                }
+                
+                this.updateLevelModal();
+                document.getElementById('levelSelectModal').style.display = 'flex';
+            }
+
+            closeLevelModal() {
+                document.getElementById('levelSelectModal').style.display = 'none';
+            }
+
+            updateLevelModal() {
+                const grid = document.getElementById('levelsGrid');
+                grid.innerHTML = '';
+                
+                for (let i = 1; i <= 20; i++) {
+                    const levelConfig = this.levels[i - 1];
+                    const card = document.createElement('div');
+                    card.className = 'level-card';
+                    
+                    const bestScore = this.levelScores[i] || 0;
+                    const bestTime = this.levelTimes[i];
+                    const hasCompleted = bestScore > 0;
+                    const isCurrent = i === this.level && this.gameRunning;
+                    
+                    if (isCurrent) {
+                        card.classList.add('current');
+                    }
+                    if (hasCompleted) {
+                        card.classList.add('completed');
+                    }
+                    
+                    card.onclick = () => this.startFromLevel(i);
+                    
+                    let timeDisplay = '';
+                    if (bestTime) {
+                        timeDisplay = `⏱️ ${this.formatTime(bestTime)}`;
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="level-number">${i}</div>
+                        <div class="level-name">${levelConfig.name}</div>
+                        ${hasCompleted ? `
+                            <div class="level-score">Score: ${bestScore}</div>
+                            <div class="level-time">${timeDisplay}</div>
+                        ` : `
+                            <div class="level-score">Target: ${levelConfig.targetFood} 🍎</div>
+                        `}
+                    `;
+                    
+                    grid.appendChild(card);
+                }
+            }
+
+            updateBestScore() {
+                const bestScore = this.levelScores[this.level];
+                if (bestScore) {
+                    document.getElementById('bestScoreDisplay').textContent = `Best: ${bestScore}`;
+                } else {
+                    document.getElementById('bestScoreDisplay').textContent = `Best: --`;
+                }
+            }
+
+            gameLoop() {
+                if (!this.gameRunning || this.gamePaused) return;
+                
+                // Calculate AI move if in AI mode
+                if (this.aiMode) {
+                    this.calculateAIMove();
+                }
+                
+                this.update();
+                this.animationProgress = 0;
+                
+                // Store timeout reference for AI mode
+                this.aiGameLoopTimeout = setTimeout(() => this.gameLoop(), this.gameSpeed);
+            }
+
+            update() {
+                this.previousSnake = this.snake.map(segment => ({...segment}));
+                
+                this.direction = {...this.nextDirection};
+                
+                const head = {
+                    x: this.snake[0].x + this.direction.x,
+                    y: this.snake[0].y + this.direction.y
+                };
+                
+                if (head.x < 0 || head.x >= this.tileCount || 
+                    head.y < 0 || head.y >= this.tileCount) {
+                    this.gameOver();
+                    return;
+                }
+                
+                if (this.snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+                    this.gameOver();
+                    return;
+                }
+                
+                if (this.obstacles && this.obstacles.some(obs => obs.x === head.x && obs.y === head.y)) {
+                    this.gameOver();
+                    return;
+                }
+                
+                this.snake.unshift(head);
+                
+                const levelConfig = this.levels[this.level - 1];
+                if (head.x === this.food.x && head.y === this.food.y) {
+                    const points = Math.floor(10 * levelConfig.bonusMultiplier);
+                    this.levelScore += points;
+                    this.totalScore += points;
+                    this.score = this.totalScore;
+                    this.foodEaten++;
+                    this.food = this.generateFood();
+                    
+                    if (Math.random() < levelConfig.specialFoodChance) {
+                        this.specialFood = this.generateSpecialFood();
+                        setTimeout(() => {
+                            this.specialFood = null;
+                        }, 5000);
+                    }
+                    
+                    if (this.foodEaten >= this.targetScore) {
+                        this.levelComplete();
+                        return;
+                    }
+                } else if (this.specialFood && head.x === this.specialFood.x && head.y === this.specialFood.y) {
+                    const points = Math.floor(50 * levelConfig.bonusMultiplier);
+                    this.levelScore += points;
+                    this.totalScore += points;
+                    this.score = this.totalScore;
+                    this.specialFood = null;
+                } else {
+                    this.snake.pop();
+                }
+                
+                this.updateDisplay();
+                this.saveGameSession();
+            }
+
+            startAnimationLoop() {
+                const animate = (timestamp) => {
+                    if (!this.lastUpdateTime) this.lastUpdateTime = timestamp;
+                    const deltaTime = timestamp - this.lastUpdateTime;
+                    
+                    if (deltaTime > 1000 / this.frameRate) {
+                        this.animationProgress = Math.min(1, this.animationProgress + this.animationSpeed);
+                        
+                        if (this.shrinkAnimation.active) {
+                            this.shrinkAnimation.progress += deltaTime / this.shrinkAnimation.duration;
+                            if (this.shrinkAnimation.progress >= 1) {
+                                this.shrinkAnimation.active = false;
+                                this.shrinkAnimation.progress = 0;
+                                this.shrinkAnimation.segments = [];
+                            }
+                        }
+                        
+                        this.draw();
+                        this.lastUpdateTime = timestamp;
+                    }
+                    
+                    requestAnimationFrame(animate);
+                };
+                requestAnimationFrame(animate);
+            }
+
+            getInterpolatedPosition(current, previous, progress) {
+                return {
+                    x: previous.x + (current.x - previous.x) * progress,
+                    y: previous.y + (current.y - previous.y) * progress
+                };
+            }
+
+            draw() {
+                this.ctx.fillStyle = '#1a1a2e';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                this.ctx.strokeStyle = '#2a2a3e';
+                this.ctx.lineWidth = 0.5;
+                for (let i = 0; i <= this.tileCount; i++) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(i * this.gridSize, 0);
+                    this.ctx.lineTo(i * this.gridSize, this.canvas.height);
+                    this.ctx.stroke();
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, i * this.gridSize);
+                    this.ctx.lineTo(this.canvas.width, i * this.gridSize);
+                    this.ctx.stroke();
+                }
+                
+                if (this.obstacles) {
+                    this.obstacles.forEach(obs => {
+                        const gradient = this.ctx.createLinearGradient(
+                            obs.x * this.gridSize, obs.y * this.gridSize,
+                            (obs.x + 1) * this.gridSize, (obs.y + 1) * this.gridSize
+                        );
+                        gradient.addColorStop(0, '#8b4513');
+                        gradient.addColorStop(1, '#654321');
+                        this.ctx.fillStyle = gradient;
+                        this.ctx.fillRect(obs.x * this.gridSize + 2, obs.y * this.gridSize + 2, 
+                                         this.gridSize - 4, this.gridSize - 4);
+                    });
+                }
+                
+                if (this.shrinkAnimation.active) {
+                    this.shrinkAnimation.segments.forEach((segment, index) => {
+                        const scale = 1 - this.shrinkAnimation.progress;
+                        const opacity = 1 - this.shrinkAnimation.progress;
+                        
+                        this.ctx.save();
+                        this.ctx.globalAlpha = opacity;
+                        
+                        const centerX = segment.x * this.gridSize + this.gridSize / 2;
+                        const centerY = segment.y * this.gridSize + this.gridSize / 2;
+                        
+                        this.ctx.translate(centerX, centerY);
+                        this.ctx.scale(scale, scale);
+                        this.ctx.translate(-centerX, -centerY);
+                        
+                        const particleOffset = this.shrinkAnimation.progress * 10;
+                        for (let i = 0; i < 3; i++) {
+                            const angle = (i * 120 + this.shrinkAnimation.progress * 360) * Math.PI / 180;
+                            const offsetX = Math.cos(angle) * particleOffset;
+                            const offsetY = Math.sin(angle) * particleOffset;
+                            
+                            this.ctx.fillStyle = `rgba(34, 197, 94, ${opacity * 0.5})`;
+                            this.ctx.beginPath();
+                            this.ctx.arc(centerX + offsetX, centerY + offsetY, 
+                                       (this.gridSize / 4) * scale, 0, Math.PI * 2);
+                            this.ctx.fill();
+                        }
+                        
+                        this.ctx.fillStyle = `rgba(34, 197, 94, ${opacity})`;
+                        this.ctx.beginPath();
+                        this.ctx.roundRect(segment.x * this.gridSize + 2, 
+                                         segment.y * this.gridSize + 2, 
+                                         this.gridSize - 4, this.gridSize - 4, 4);
+                        this.ctx.fill();
+                        
+                        this.ctx.restore();
+                    });
+                }
+                
+                this.snake.forEach((segment, index) => {
+                    let drawX, drawY;
+                    
+                    if (this.previousSnake[index] && this.animationProgress < 1) {
+                        const interpolated = this.getInterpolatedPosition(
+                            segment,
+                            this.previousSnake[index],
+                            this.animationProgress
+                        );
+                        drawX = interpolated.x * this.gridSize;
+                        drawY = interpolated.y * this.gridSize;
+                    } else {
+                        drawX = segment.x * this.gridSize;
+                        drawY = segment.y * this.gridSize;
+                    }
+                    
+                    if (index === 0) {
+                        const gradient = this.ctx.createRadialGradient(
+                            drawX + this.gridSize/2,
+                            drawY + this.gridSize/2,
+                            0,
+                            drawX + this.gridSize/2,
+                            drawY + this.gridSize/2,
+                            this.gridSize/2
+                        );
+                        gradient.addColorStop(0, '#4ade80');
+                        gradient.addColorStop(1, '#22c55e');
+                        this.ctx.fillStyle = gradient;
+                    } else {
+                        const opacity = Math.max(0.3, 1 - index * 0.02);
+                        this.ctx.fillStyle = `rgba(34, 197, 94, ${opacity})`;
+                    }
+                    
+                    this.ctx.beginPath();
+                    this.ctx.roundRect(drawX + 2, drawY + 2, this.gridSize - 4, this.gridSize - 4, 4);
+                    this.ctx.fill();
+                    
+                    if (index === 0) {
+                        this.ctx.fillStyle = 'white';
+                        const eyeSize = 3;
+                        const eyeOffset = 5;
+                        
+                        if (this.direction.x === 1) {
+                            this.ctx.fillRect(drawX + this.gridSize - eyeOffset - eyeSize, 
+                                            drawY + eyeOffset, eyeSize, eyeSize);
+                            this.ctx.fillRect(drawX + this.gridSize - eyeOffset - eyeSize, 
+                                            drawY + this.gridSize - eyeOffset - eyeSize, eyeSize, eyeSize);
+                        } else if (this.direction.x === -1) {
+                            this.ctx.fillRect(drawX + eyeOffset, 
+                                            drawY + eyeOffset, eyeSize, eyeSize);
+                            this.ctx.fillRect(drawX + eyeOffset, 
+                                            drawY + this.gridSize - eyeOffset - eyeSize, eyeSize, eyeSize);
+                        } else if (this.direction.y === 1) {
+                            this.ctx.fillRect(drawX + eyeOffset, 
+                                            drawY + this.gridSize - eyeOffset - eyeSize, eyeSize, eyeSize);
+                            this.ctx.fillRect(drawX + this.gridSize - eyeOffset - eyeSize, 
+                                            drawY + this.gridSize - eyeOffset - eyeSize, eyeSize, eyeSize);
+                        } else if (this.direction.y === -1) {
+                            this.ctx.fillRect(drawX + eyeOffset, 
+                                            drawY + eyeOffset, eyeSize, eyeSize);
+                            this.ctx.fillRect(drawX + this.gridSize - eyeOffset - eyeSize, 
+                                            drawY + eyeOffset, eyeSize, eyeSize);
+                        }
+                    }
+                });
+                
+                const time = Date.now() / 1000;
+                const pulse = Math.sin(time * 5) * 0.1 + 1;
+                
+                this.ctx.save();
+                this.ctx.translate(this.food.x * this.gridSize + this.gridSize/2, 
+                                  this.food.y * this.gridSize + this.gridSize/2);
+                this.ctx.scale(pulse, pulse);
+                
+                const appleGradient = this.ctx.createRadialGradient(0, 0, 0, 0, 0, this.gridSize/2);
+                appleGradient.addColorStop(0, '#ff6b6b');
+                appleGradient.addColorStop(1, '#ef4444');
+                this.ctx.fillStyle = appleGradient;
+                this.ctx.beginPath();
+                this.ctx.arc(0, 2, this.gridSize/2 - 4, 0, Math.PI * 2);
+                this.ctx.fill();
+                
+                this.ctx.fillStyle = '#22c55e';
+                this.ctx.fillRect(-2, -this.gridSize/2 + 4, 4, 4);
+                
+                this.ctx.restore();
+                
+                if (this.specialFood) {
+                    const specialPulse = Math.sin(time * 10) * 0.2 + 1;
+                    
+                    this.ctx.save();
+                    this.ctx.translate(this.specialFood.x * this.gridSize + this.gridSize/2, 
+                                      this.specialFood.y * this.gridSize + this.gridSize/2);
+                    this.ctx.scale(specialPulse, specialPulse);
+                    
+                    const gradient = this.ctx.createRadialGradient(0, 0, 0, 0, 0, this.gridSize/2);
+                    gradient.addColorStop(0, '#ffd700');
+                    gradient.addColorStop(0.5, '#ffed4e');
+                    gradient.addColorStop(1, '#ffa500');
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.beginPath();
+                    this.ctx.arc(0, 0, this.gridSize/2 - 2, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    
+                    this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.beginPath();
+                    this.ctx.arc(0, 0, this.gridSize/2, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                    
+                    this.ctx.restore();
+                }
+                
+                if (this.gameRunning) {
+                    this.drawProgressBar();
+                }
+            }
+
+            drawProgressBar() {
+                const barWidth = 150;
+                const barHeight = 15;
+                const x = this.canvas.width - barWidth - 10;
+                const y = 10;
+                
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                this.ctx.beginPath();
+                this.ctx.roundRect(x, y, barWidth, barHeight, 5);
+                this.ctx.fill();
+                
+                const progress = this.foodEaten / this.targetScore;
+                const gradient = this.ctx.createLinearGradient(x, y, x + barWidth * progress, y);
+                gradient.addColorStop(0, '#22c55e');
+                gradient.addColorStop(1, '#4ade80');
+                this.ctx.fillStyle = gradient;
+                this.ctx.beginPath();
+                this.ctx.roundRect(x, y, barWidth * progress, barHeight, 5);
+                this.ctx.fill();
+                
+                this.ctx.fillStyle = 'white';
+                this.ctx.font = 'bold 10px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText(`${this.foodEaten}/${this.targetScore}`, x + barWidth/2, y + barHeight/2 + 3);
+            }
+
+            isInCorner(x, y) {
+                const size = this.cornerExclusionSize;
+                const maxCoord = this.tileCount - size;
+                
+                return (
+                    (x < size && y < size) ||
+                    (x >= maxCoord && y < size) ||
+                    (x < size && y >= maxCoord) ||
+                    (x >= maxCoord && y >= maxCoord)
+                );
+            }
+
+            generateFood() {
+                let newFood;
+                let attempts = 0;
+                const maxAttempts = 100;
+                
+                do {
+                    newFood = {
+                        x: Math.floor(Math.random() * this.tileCount),
+                        y: Math.floor(Math.random() * this.tileCount)
+                    };
+                    attempts++;
+                    
+                    if (attempts >= maxAttempts) {
+                        break;
+                    }
+                } while (
+                    this.isInCorner(newFood.x, newFood.y) ||
+                    this.snake.some(segment => segment.x === newFood.x && segment.y === newFood.y) ||
+                    (this.obstacles && this.obstacles.some(obs => obs.x === newFood.x && obs.y === newFood.y))
+                );
+                
+                return newFood;
+            }
+
+            generateSpecialFood() {
+                let newFood;
+                let attempts = 0;
+                const maxAttempts = 100;
+                
+                do {
+                    newFood = {
+                        x: Math.floor(Math.random() * this.tileCount),
+                        y: Math.floor(Math.random() * this.tileCount)
+                    };
+                    attempts++;
+                    
+                    if (attempts >= maxAttempts) {
+                        break;
+                    }
+                } while (
+                    this.isInCorner(newFood.x, newFood.y) ||
+                    this.snake.some(segment => segment.x === newFood.x && segment.y === newFood.y) ||
+                    (this.obstacles && this.obstacles.some(obs => obs.x === newFood.x && obs.y === newFood.y)) ||
+                    (this.food.x === newFood.x && this.food.y === newFood.y)
+                );
+                
+                return newFood;
+            }
+
+            generateObstacle() {
+                let newObstacle;
+                do {
+                    newObstacle = {
+                        x: Math.floor(Math.random() * this.tileCount),
+                        y: Math.floor(Math.random() * this.tileCount)
+                    };
+                } while (
+                    (newObstacle.x >= 10 && newObstacle.x <= 14 && 
+                     newObstacle.y >= 10 && newObstacle.y <= 14) ||
+                    this.isInCorner(newObstacle.x, newObstacle.y) ||
+                    (this.obstacles && this.obstacles.some(obs => obs.x === newObstacle.x && obs.y === newObstacle.y)) ||
+                    (this.snake && this.snake.some(seg => seg.x === newObstacle.x && seg.y === newObstacle.y)) ||
+                    (this.food && this.food.x === newObstacle.x && this.food.y === newObstacle.y)
+                );
+                
+                return newObstacle;
+            }
+
+            levelComplete() {
+                this.gameRunning = false;
+                
+                // Clear any existing game loop timeout
+                if (this.aiGameLoopTimeout) {
+                    clearTimeout(this.aiGameLoopTimeout);
+                    this.aiGameLoopTimeout = null;
+                }
+                
+                document.getElementById('levelComplete').style.display = 'block';
+                
+                const completionTime = (Date.now() - this.levelStartTime) / 1000;
+                
+                if (this.snake.length > 1) {
+                    this.shrinkAnimation.segments = this.snake.slice(1).map(seg => ({...seg}));
+                    this.shrinkAnimation.active = true;
+                    this.shrinkAnimation.progress = 0;
+                }
+                
+                // Only save scores if not in AI mode
+                if (!this.aiMode) {
+                    if (!this.levelScores[this.level] || this.levelScore > this.levelScores[this.level]) {
+                        this.levelScores[this.level] = this.levelScore;
+                    }
+                    
+                    if (!this.levelTimes[this.level] || completionTime < this.levelTimes[this.level]) {
+                        this.levelTimes[this.level] = completionTime;
+                    }
+                    
+                    if (this.totalScore > this.highScore) {
+                        this.highScore = this.totalScore;
+                    }
+                    
+                    this.saveState();
+                }
+                
+                localStorage.removeItem('snakeGameSession');
+                localStorage.removeItem('snakeGameDialog');
+                
+                // Reset AI retry count on successful completion
+                if (this.aiMode) {
+                    this.aiRetryCount = 0;
+                }
+                
+                setTimeout(() => {
+                    document.getElementById('levelComplete').style.display = 'none';
+                    
+                    if (this.level < 20) {
+                        this.level++;
+                        this.currentLevelStart = this.level;
+                        this.levelScore = 0;
+                        
+                        const currentHead = this.snake[0];
+                        this.snake = [{...currentHead}];
+                        this.previousSnake = [...this.snake];
+                        
+                        this.food = this.generateFood();
+                        this.specialFood = null;
+                        this.loadLevel(this.level, false);
+                        
+                        this.obstacles = [];
+                        const levelConfig = this.levels[this.level - 1];
+                        if (levelConfig.obstacles > 0) {
+                            for (let i = 0; i < levelConfig.obstacles; i++) {
+                                this.obstacles.push(this.generateObstacle());
+                            }
+                        }
+                        
+                        this.foodEaten = 0;
+                        this.totalScoreAtLevelStart = this.totalScore;
+                        this.levelStartTime = Date.now();
+                        
+                        this.updateBestScore();
+                        this.gameRunning = true;
+                        this.gameLoop();
+                    } else {
+                        // Level 20 completed
+                        if (this.aiMode) {
+                            // In AI mode, restart from level 1
+                            console.log('AI completed all 20 levels! Restarting from level 1...');
+                            this.level = 1;
+                            this.currentLevelStart = 1;
+                            this.levelScore = 0;
+                            this.totalScore = 0;
+                            this.totalScoreAtLevelStart = 0;
+                            this.aiRetryCount = 0;
+                            
+                            this.snake = [{x: 12, y: 12}];
+                            this.previousSnake = [...this.snake];
+                            this.direction = {x: 1, y: 0};
+                            this.nextDirection = {x: 1, y: 0};
+                            
+                            this.food = this.generateFood();
+                            this.specialFood = null;
+                            this.loadLevel(this.level, true);
+                            
+                            this.foodEaten = 0;
+                            this.levelStartTime = Date.now();
+                            
+                            this.updateBestScore();
+                            this.gameRunning = true;
+                            this.gameLoop();
+                        } else {
+                            this.showModal('🎉 Congratulations! 🎉', `You completed all 20 levels!<br>Total score: ${this.totalScore}`, false);
+                        }
+                    }
+                }, 2000);
+            }
+
+            gameOver() {
+                this.gameRunning = false;
+                
+                // Clear any existing game loop timeout
+                if (this.aiGameLoopTimeout) {
+                    clearTimeout(this.aiGameLoopTimeout);
+                    this.aiGameLoopTimeout = null;
+                }
+                
+                // If AI mode, automatically retry the level
+                if (this.aiMode) {
+                    console.log(`AI failed at Level ${this.level}. Retrying...`);
+                    this.aiRetryLevel();
+                    return;
+                }
+                
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('pausedOverlay').style.display = 'none';
+                
+                localStorage.removeItem('snakeGameSession');
+                
+                // Only save scores if not in AI mode
+                if (!this.levelScores[this.level] || this.levelScore > this.levelScores[this.level]) {
+                    this.levelScores[this.level] = this.levelScore;
+                }
+                
+                if (this.totalScore > this.highScore) {
+                    this.highScore = this.totalScore;
+                }
+                
+                this.saveState();
+                this.saveDialogState();
+                
+                this.showModal('Game Over!', `Level ${this.level} Score: ${this.levelScore}<br>Total Score: ${this.totalScore}`, true);
+            }
+
+            showModal(title, message, showRetry = true) {
+                document.getElementById('modalTitle').textContent = title;
+                document.getElementById('modalMessage').innerHTML = message;
+                
+                document.getElementById('modalRetryBtn').style.display = showRetry ? 'inline-block' : 'none';
+                document.getElementById('modalContinueBtn').style.display = showRetry ? 'inline-block' : 'none';
+                document.getElementById('modalMenuBtn').textContent = showRetry ? 'Main Menu' : 'Close';
+                
+                document.getElementById('gameOverModal').style.display = 'flex';
+            }
+
+            closeModal() {
+                document.getElementById('gameOverModal').style.display = 'none';
+                localStorage.removeItem('snakeGameDialog');
+            }
+
+            updateDisplay() {
+                document.getElementById('score').textContent = this.levelScore;
+                document.getElementById('totalScore').textContent = this.totalScore;
+                document.getElementById('level').textContent = this.level;
+                document.getElementById('levelScoreDisplay').textContent = `Level Score: ${this.levelScore}`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const game = new SnakeGame();
+        });
+
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+                if (width < 2 * radius) radius = width / 2;
+                if (height < 2 * radius) radius = height / 2;
+                this.beginPath();
+                this.moveTo(x + radius, y);
+                this.arcTo(x + width, y, x + width, y + height, radius);
+                this.arcTo(x + width, y + height, x, y + height, radius);
+                this.arcTo(x, y + height, x, y, radius);
+                this.arcTo(x, y, x + width, y, radius);
+                this.closePath();
+            };
+        }
+    </script>
+</body>
+</html>
