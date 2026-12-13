@@ -26,6 +26,14 @@ const games = [
     category: 'normal', // أو 'puzzle' لو عايزها في قسم الألغاز
     url: 'games/normal/xo/index.html'
      },
+    {
+    id: 'pacman',
+    title: 'Pacman',
+    description: 'Play the classic Pacman game!',
+    icon: 'games/normal/pacman/cover.jpg',
+    category: 'normal',
+    url: 'games/normal/pacman/index.html'
+},
 ];
 
 // ============================================================
