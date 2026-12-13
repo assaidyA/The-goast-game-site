@@ -126,7 +126,7 @@ function createCard(game) {
     a.className = 'game-card';
     a.href = game.url;
     a.innerHTML = `
-        <div class="game-thumb">${game.icon}</div>
+     <div class="game-thumb" style="padding: 0; overflow: hidden;"><img src="${game.icon}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${game.title}"></div>   
         <div class="game-info">
             <h3>${game.title}</h3>
             <p>${game.description}</p>
