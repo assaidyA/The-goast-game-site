@@ -307,6 +307,110 @@ const games = [
         category: 'normal',
         url: 'games/normal/ghost-restaurant/index.html'
     },
+    {
+        id: 'rps-duel',
+        title: { en: 'Rock Paper Scissors', ar: 'حجر ورقة مقص' },
+        description: { en: 'Best of 5 rounds. Play the AI, a friend on one device, or online.', ar: 'أفضل من 5 جولات. العب ضد الكمبيوتر أو صديقك على نفس الجهاز أو أونلاين.' },
+        icon: 'games/normal/rps-duel/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/rps-duel/index.html'
+    },
+    {
+        id: 'tug-of-war',
+        title: { en: 'Tug of War', ar: 'شد الحبل' },
+        description: { en: 'Tap faster than your rival to pull the rope to your side! AI, two on one device, or online.', ar: 'اضغط أسرع من خصمك لتسحب الحبل إلى جهتك! ضد الكمبيوتر أو لاعبان على جهاز واحد أو أونلاين.' },
+        icon: 'games/normal/tug-of-war/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/tug-of-war/index.html'
+    },
+    {
+        id: 'reaction-duel',
+        title: { en: 'Reaction Duel', ar: 'مبارزة الأعصاب' },
+        description: { en: 'Wait for GO and tap first! First to 5 points. Tapping early loses the round.', ar: 'انتظر كلمة انطلق واضغط أولًا! الأول إلى 5 نقاط. الضغط المبكر يخسّرك الجولة.' },
+        icon: 'games/normal/reaction-duel/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/reaction-duel/index.html'
+    },
+    {
+        id: 'dots-and-boxes',
+        title: { en: 'Dots and Boxes', ar: 'النقاط والمربعات' },
+        description: { en: 'Draw lines and close boxes to score. Complete a box and play again!', ar: 'ارسم الخطوط وأغلق المربعات لتسجل. أكمل مربعًا والعب مرة أخرى!' },
+        icon: 'games/normal/dots-and-boxes/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/dots-and-boxes/index.html'
+    },
+    {
+        id: 'pong-duel',
+        title: { en: 'Pong Duel', ar: 'بونغ' },
+        description: { en: 'Classic pong! Beat the AI, play with a friend on one device, or online. First to 7.', ar: 'لعبة بونغ الكلاسيكية! اهزم الكمبيوتر أو العب مع صديق على جهاز واحد أو أونلاين. الأول إلى 7.' },
+        icon: 'games/normal/pong-duel/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/pong-duel/index.html'
+    },
+    {
+        id: 'memory-duel',
+        title: { en: 'Memory Duel', ar: 'مبارزة الذاكرة' },
+        description: { en: 'Take turns flipping cards. Match a pair to keep your turn — most pairs wins. AI, one device, or online.', ar: 'تناوبا على قلب البطاقات. طابق زوجًا لتحتفظ بدورك — الأكثر أزواجًا يفوز. ضد الكمبيوتر أو جهاز واحد أو أونلاين.' },
+        icon: 'games/memory/memory-duel/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/memory-duel/index.html'
+    },
+    {
+        id: 'math-duel',
+        title: { en: 'Math Duel', ar: 'مبارزة الحساب' },
+        description: { en: 'Both players get the same question. First correct answer scores! 10 rounds vs AI or a friend online.', ar: 'يحصل اللاعبان على نفس السؤال. أول إجابة صحيحة تسجّل نقطة! 10 جولات ضد الكمبيوتر أو صديق أونلاين.' },
+        icon: 'games/puzzle/math-duel/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/math-duel/index.html'
+    },
+    {
+        id: 'battleship',
+        title: { en: 'Battleship', ar: 'المعركة البحرية' },
+        description: { en: 'Hide your fleet, then sink the enemy ships. Play the AI or a friend online — each player keeps their board secret.', ar: 'أخفِ أسطولك ثم أغرق سفن الخصم. العب ضد الكمبيوتر أو صديق أونلاين — كل لاعب يحتفظ بلوحته سرية.' },
+        icon: 'games/normal/battleship/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/battleship/index.html'
+    },
+    {
+        id: 'snake-classic',
+        title: { en: 'Snake', ar: 'الثعبان' },
+        description: { en: 'Eat the apples, grow longer and never hit yourself or the walls.', ar: 'كل التفاح، وكبّر ثعبانك، ولا تصطدم بنفسك أو بالجدران.' },
+        icon: 'games/action/snake-classic/cover.jpg',
+        category: 'action',
+        url: 'games/action/snake-classic/index.html'
+    },
+    {
+        id: 'whack-a-mole',
+        title: { en: 'Whack-a-Mole', ar: 'اضرب الخُلد' },
+        description: { en: 'Tap the moles as they pop up — avoid the bombs! 30 seconds.', ar: 'اضرب الخلد عندما يظهر — وتجنب القنابل! 30 ثانية.' },
+        icon: 'games/action/whack-a-mole/cover.jpg',
+        category: 'action',
+        url: 'games/action/whack-a-mole/index.html'
+    },
+    {
+        id: 'hangman',
+        title: { en: 'Hangman', ar: 'المشنقة' },
+        description: { en: 'Guess the hidden word letter by letter before you run out of tries. English and Arabic words.', ar: 'خمّن الكلمة المخفية حرفًا حرفًا قبل أن تنتهي محاولاتك. كلمات بالعربية والإنجليزية.' },
+        icon: 'games/puzzle/hangman/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/hangman/index.html'
+    },
+    {
+        id: 'higher-lower',
+        title: { en: 'Higher or Lower', ar: 'أعلى أم أدنى' },
+        description: { en: 'Will the next card be higher or lower? Build the longest streak you can.', ar: 'هل ستكون البطاقة التالية أعلى أم أدنى؟ ابنِ أطول سلسلة ممكنة.' },
+        icon: 'games/normal/higher-lower/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/higher-lower/index.html'
+    },
+    {
+        id: 'mafia',
+        title: { en: 'Mafia One', ar: 'مافيا واحد' },
+        description: { en: 'Hidden-role party game for 3–100 players with sound and music. Play with AI players, or online with friends on their own devices — roles are assigned automatically by player count.', ar: 'لعبة أدوار سرية لـ 3–100 لاعب مع صوت وموسيقى. العب ضد لاعبين بالذكاء الاصطناعي أو أونلاين مع أصدقائك كلٌّ على جهازه — توزَّع الأدوار تلقائيًا حسب العدد.' },
+        icon: 'games/normal/mafia/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/mafia/index.html'
+    },
 ];
 
 // ============================================================
