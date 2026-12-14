@@ -12,6 +12,14 @@ const games = [
         url: 'games/cars/neon-racer/index.html'
     },
     {
+        id: 'ghost-racing',
+        title: { en: 'Ghost Racing', ar: 'سباق الشبح' },
+        description: { en: 'Career races, buy and upgrade cars, and race your friends online!', ar: 'مسيرة سباقات، اشترِ سياراتك وطوّرها، وتسابق مع أصدقائك أونلاين!' },
+        icon: 'games/cars/ghost-racing/cover.jpg',
+        category: 'cars',
+        url: 'games/cars/ghost-racing/index.html'
+    },
+    {
         id: 'ironhold',
         title: 'Operation Ironhold',
         description: 'Complete FPS shooter in your browser!',
