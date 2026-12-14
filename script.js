@@ -131,6 +131,14 @@ const games = [
         category: 'normal',
         url: 'games/normal/gomoku/index.html'
     },
+    {
+        id: 'ghost-market',
+        title: { en: 'Ghost Market', ar: 'ماركت الشبح' },
+        description: { en: '3D supermarket simulator: order stock, fill shelves and fridges, serve customers, hire staff, and run the store together online!', ar: 'محاكي سوبرماركت ثلاثي الأبعاد: اطلب البضاعة، عبّئ الرفوف والثلاجات، اخدم الزبائن، وظّف عمالًا، وأدِر المحل مع أصدقائك أونلاين!' },
+        icon: 'games/normal/ghost-market/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/ghost-market/index.html'
+    },
 ];
 
 // ============================================================
