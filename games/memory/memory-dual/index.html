@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>memory-duel</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0e1220;color:#fff;font-family:system-ui,Segoe UI,Tahoma,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px;background:rgba(10,13,24,.92);backdrop-filter:blur(6px)}
+#top .sp{flex:1}.pill{background:#1b2236;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;color:#fff;text-decoration:none;cursor:pointer}
+#info{text-align:center;padding:8px 12px;opacity:.85;min-height:36px;font-size:15px}
+#stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 10px 40px}
+.btn{background:#2d7ff9;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:16px;cursor:pointer;margin:3px;min-width:80px}
+.btn.g{background:#1faa59}.btn.y{background:#e0a800;color:#111}.btn.r{background:#c0392b}.btn.d{background:#3a4156}.btn.sel{outline:3px solid #ffd23f}
+.grid{display:grid;gap:6px;justify-content:center}
+.c{display:flex;align-items:center;justify-content:center;background:#1b2236;border:1px solid rgba(255,255,255,.14);border-radius:10px;font-weight:800;cursor:pointer;transition:transform .12s,background .2s}
+.c:active{transform:scale(.94)}
+#ov{position:fixed;inset:0;z-index:20;background:rgba(6,8,16,.88);display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
+#ov .box{background:#161b2c;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:24px 30px;max-width:420px}
+h1,h2{margin:6px 0}.big{font-size:44px;font-weight:900}.mut{opacity:.7}
+input.t{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#151a28;color:#fff;font-size:22px;text-align:center;width:200px}
+</style></head>
+<body><div id="top"><a class="pill" id="back" href="../../../index.html">← Back</a><b id="ttl"></b><span class="sp"></span><span class="pill" id="best"></span><button class="pill" id="bL">ع</button></div>
+<div id="info"></div><div id="stage"></div><div id="ov"></div>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+(function(){'use strict';const G=window.G={};const $=id=>document.getElementById(id);
+G.lang=localStorage.getItem('ghostLang')==='ar'?'ar':'en';
+G.C={en:{back:'Back',best:'Best',replay:'Play again',win:'You win!',lose:'Game over',time:'Time',moves:'Moves',score:'Score',level:'Level',start:'Start',easy:'Easy',normal:'Normal',hard:'Hard',next:'Next',again:'Try again',newbest:'New best!',lives:'Lives',left:'left'},
+ar:{back:'رجوع',best:'الأفضل',replay:'العب مرة أخرى',win:'فزت!',lose:'انتهت اللعبة',time:'الوقت',moves:'الحركات',score:'النقاط',level:'المستوى',start:'ابدأ',easy:'سهل',normal:'عادي',hard:'صعب',next:'التالي',again:'حاول مجددًا',newbest:'رقم قياسي جديد!',lives:'المحاولات',left:'متبقي'}};
+G.t=k=>{if(k&&typeof k==='object')return k[G.lang]||k.en;return G.C[G.lang][k]||G.C.en[k]||k;};
+G.$=$;G.rnd=n=>Math.floor(Math.random()*n);G.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=G.rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+G.html=h=>{$('stage').innerHTML=h;};G.info=h=>{$('info').innerHTML=h;};
+G.click=fn=>$('stage').addEventListener('click',e=>{const el=e.target&&e.target.closest?e.target.closest('[data-k]'):null;if(el)fn(el.dataset.k,el,e);});
+G.key=fn=>addEventListener('keydown',fn);
+G.bk=()=>'gb_'+G.cfg.id;G.best=()=>+localStorage.getItem(G.bk())||0;
+G.setBest=(v,low)=>{const b=localStorage.getItem(G.bk());const better=b===null||(low?v<+b:v>+b);if(better){try{localStorage.setItem(G.bk(),v);}catch(e){}}G.showBest();return better;};
+G.showBest=()=>{const b=localStorage.getItem(G.bk());$('best').textContent=G.t('best')+': '+(b===null?'-':b);};
+G.over=(title,body,btns)=>{const o=$('ov');o.style.display='flex';o.innerHTML='<div class="box"><h1>'+title+'</h1><div style="margin:10px 0">'+(body||'')+'</div>'+(btns||'<button class="btn g" data-o="again">'+G.t('replay')+'</button>')+'</div>';};
+G.hideOver=()=>{$('ov').style.display='none';};
+$('ov').addEventListener('click',e=>{const el=e.target.closest?e.target.closest('[data-o]'):null;if(el){G.hideOver();G.cfg.onOver&&G.cfg.onOver(el.dataset.o);}});
+let AC=null;G.beep=(f,d,t)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}};
+G.fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+G.game=cfg=>{G.cfg=cfg;$('ttl').textContent=G.t(cfg.title);document.title=cfg.title.en;G.showBest();cfg.boot();};
+function applyLang(){document.documentElement.lang=G.lang;document.documentElement.dir=G.lang==='ar'?'rtl':'ltr';$('bL').textContent=G.lang==='ar'?'EN':'ع';$('back').textContent=(G.lang==='ar'?'→ ':'← ')+G.t('back');if(G.cfg){$('ttl').textContent=G.t(G.cfg.title);G.showBest();G.cfg.render&&G.cfg.render();}}
+$('bL').onclick=()=>{G.lang=G.lang==='ar'?'en':'ar';localStorage.setItem('ghostLang',G.lang);applyLang();};
+applyLang();})();
+</script><script>
+(function(){const G=window.G,$=G.$;
+G.C.en.online='Online';G.C.ar.online='أونلاين';
+Object.assign(G.C.en,{create:'Create room',join:'Join room',code:'Room code',name:'Your name',players:'Players',startg:'Start game',waitHost:'Waiting for the host to start…',failed:'Could not connect. Check the code and open the game from an https link.',connecting:'Connecting…',full:'Room is full',vsai:'Play vs AI',local:'2 players, one device',roomHint:'Share this code with your friends',bots:'Bots',disc:'Opponent disconnected',needmore:'Need more players',yourturn:'Your turn',theirturn:"Opponent's turn",you:'You',opp:'Opponent',round:'Round',draw:'Draw',leave:'Leave'});
+Object.assign(G.C.ar,{create:'إنشاء غرفة',join:'دخول غرفة',code:'رمز الغرفة',name:'اسمك',players:'اللاعبون',startg:'ابدأ اللعبة',waitHost:'بانتظار المضيف ليبدأ…',failed:'تعذّر الاتصال. تأكد من الرمز وافتح اللعبة من رابط https.',connecting:'جارٍ الاتصال…',full:'الغرفة ممتلئة',vsai:'العب ضد الكمبيوتر',local:'لاعبان على جهاز واحد',roomHint:'شارك هذا الرمز مع أصدقائك',bots:'روبوتات',disc:'انقطع الخصم',needmore:'يلزم مزيد من اللاعبين',yourturn:'دورك',theirturn:'دور الخصم',you:'أنت',opp:'الخصم',round:'الجولة',draw:'تعادل',leave:'خروج'});
+const N=G.net={mode:'solo',peer:null,conns:{},hc:null,id:'host',code:'',names:{},onmsg:null,onplayers:null,onstart:null,onclose:null};
+N.name=localStorage.getItem('gcName')||('Player'+(10+G.rnd(90)));
+N.ids=()=>N.mode==='host'?['host'].concat(Object.keys(N.conns)):N.mode==='client'?(N.order||['host',N.id]):['host'];
+const list=()=>N.ids().map(i=>({id:i,n:N.names[i]||'…'}));
+function push(){const l=list();Object.values(N.conns).forEach(c=>c.open&&c.send({meta:'players',list:l,order:N.ids()}));N.onplayers&&N.onplayers();}
+N.host=(max,ok,fail)=>{N.code=String(1000+G.rnd(9000));N.mode='host';N.id='host';N.names.host=N.name;let p;try{p=new Peer('ghostparty-'+N.code);}catch(e){N.mode='solo';return fail&&fail();}N.peer=p;
+ p.on('open',()=>ok&&ok());p.on('error',e=>{if(e&&e.type==='unavailable-id')return N.host(max,ok,fail);N.mode='solo';fail&&fail();});
+ p.on('connection',c=>{c.on('open',()=>{if(Object.keys(N.conns).length>=max-1||N.started){c.send({meta:'full'});setTimeout(()=>c.close(),300);return;}N.conns[c.peer]=c;});
+  c.on('data',d=>{if(d.meta==='hello'){N.names[c.peer]=String(d.n||'Player').slice(0,14);push();}else if(d.m!==undefined)N.onmsg&&N.onmsg(c.peer,d.m);});
+  c.on('close',()=>{delete N.conns[c.peer];delete N.names[c.peer];push();N.onclose&&N.onclose(c.peer);});});};
+N.join=(code,ok,fail)=>{N.mode='client';N.code=code;let p;try{p=new Peer();}catch(e){N.mode='solo';return fail&&fail();}N.peer=p;const to=setTimeout(()=>{N.mode='solo';fail&&fail();},9000);
+ p.on('error',()=>{clearTimeout(to);N.mode='solo';fail&&fail();});
+ p.on('open',id=>{N.id=id;const c=p.connect('ghostparty-'+code,{reliable:true});N.hc=c;c.on('open',()=>{clearTimeout(to);c.send({meta:'hello',n:N.name});ok&&ok();});
+  c.on('data',d=>{if(d.meta==='players'){d.list.forEach(x=>N.names[x.id]=x.n);N.order=d.order;N.onplayers&&N.onplayers();}else if(d.meta==='full'){N.mode='solo';fail&&fail('full');}else if(d.meta==='start'){N.started=true;N.onstart&&N.onstart(d);}else if(d.m!==undefined)N.onmsg&&N.onmsg('host',d.m);});
+  c.on('close',()=>{N.mode='solo';N.onclose&&N.onclose('host');});});};
+N.send=m=>{if(N.mode==='host')Object.values(N.conns).forEach(c=>c.open&&c.send({m}));else if(N.mode==='client'&&N.hc&&N.hc.open)N.hc.send({m});};
+N.to=(id,m)=>{const c=N.conns[id];if(c&&c.open)c.send({m});};
+N.leave=()=>{try{N.peer&&N.peer.destroy();}catch(e){}N.peer=null;N.conns={};N.hc=null;N.mode='solo';N.started=false;N.id='host';N.names={};};
+G.lobby=cfg=>{N.leave();N.onstart=null;let bots=cfg.bots?Math.max(0,cfg.min-1):0;
+ const nm=()=>{const e=$('nmI');if(e&&e.value){N.name=e.value.slice(0,14);localStorage.setItem('gcName',N.name);}};
+ function menu(){G.over(G.t(cfg.title),'<input class="t" id="nmI" maxlength="14" value="'+N.name+'"><br><button class="btn g" data-n="create">'+G.t('create')+'</button><br><input class="t" id="cdI" maxlength="4" inputmode="numeric" placeholder="'+G.t('code')+'" style="width:130px"><button class="btn y" data-n="join">'+G.t('join')+'</button><div id="lm" class="mut" style="min-height:24px"></div>','<button class="btn d" data-n="back">'+G.t('leave')+'</button>');}
+ function room(){const l=list();let h='<div class="mut">'+G.t('roomHint')+'</div><div class="big" style="color:#ffd23f">'+N.code+'</div><h3>'+G.t('players')+' ('+(l.length+(N.mode==='host'?bots:0))+'/'+cfg.max+')</h3><div>'+l.map(x=>'<div class="pill" style="display:inline-block;margin:3px">👤 '+x.n+'</div>').join('')+(N.mode==='host'&&bots?'<div class="pill" style="display:inline-block;margin:3px">🤖 ×'+bots+'</div>':'')+'</div>';
+  if(N.mode==='host'&&cfg.bots)h+='<div>'+G.t('bots')+': <button class="btn d" data-n="b-">−</button> '+bots+' <button class="btn d" data-n="b+">＋</button></div>';
+  const tot=l.length+(N.mode==='host'?bots:0);let b='';if(N.mode==='host')b+='<button class="btn g" data-n="go" '+(tot<cfg.min||tot>cfg.max?'disabled':'')+'>'+G.t('startg')+'</button>';else h+='<div class="sub">'+G.t('waitHost')+'</div>';
+  G.over(G.t(cfg.title),h,b+'<button class="btn d" data-n="back">'+G.t('leave')+'</button>');}
+ N.onplayers=room;N.onstart=d=>{G.hideOver();cfg.onStart({ids:d.ids,names:d.names,bots:d.bots||0,isHost:false,extra:d.extra});};
+ N.onclose=()=>{if(N.mode==='solo'){G.toast&&0;}};
+ $('ov').onclick=e=>{const el=e.target.closest&&e.target.closest('[data-n]');if(!el)return;const a=el.dataset.n;nm();const lm=$('lm');
+  if(a==='create'){if(lm)lm.textContent=G.t('connecting');N.host(cfg.max,room,()=>{const m=$('lm');if(m)m.textContent=G.t('failed');});}
+  else if(a==='join'){const c=($('cdI')||{}).value;if(!c||c.length!==4)return;if(lm)lm.textContent=G.t('connecting');N.join(c,room,r=>{const m=$('lm');if(m)m.textContent=r==='full'?G.t('full'):G.t('failed');});}
+  else if(a==='b-'){bots=Math.max(0,bots-1);room();}else if(a==='b+'){bots=Math.min(cfg.max-list().length,bots+1);room();}
+  else if(a==='go'){N.started=true;const ids=N.ids(),extra=cfg.extra?cfg.extra():null;Object.values(N.conns).forEach(c=>c.open&&c.send({meta:'start',ids,names:N.names,bots,extra}));G.hideOver();$('ov').onclick=null;cfg.onStart({ids,names:N.names,bots,isHost:true,extra});}
+  else if(a==='back'){N.leave();G.hideOver();cfg.onBack&&cfg.onBack();}};
+ menu();};
+G.modeMenu=cfg=>{G.html('<h2>'+G.t(cfg.title)+'</h2><div class="mut" style="max-width:420px;text-align:center">'+G.t(cfg.help)+'</div>'+(cfg.ai?'<button class="btn g" data-k="m:ai">🤖 '+G.t('vsai')+'</button>':'')+(cfg.local?'<button class="btn y" data-k="m:local">👥 '+G.t('local')+'</button>':'')+(cfg.online?'<button class="btn" data-k="m:online">🌐 '+G.t('online')+'</button>':''));};
+})();
+</script><script>(function(){const N=G.net,$=G.$;let mode='',me=0,over=false;const T=(en,ar)=>({en,ar});
+const TT=T('Memory Duel','مبارزة الذاكرة'),EM=['🍎','🍌','🍇','🍒','🍉','🥝','🍋','🍑','🥥','🍍'];let cards=[],open=[],turn=0,sc=[0,0],lock=false,known={};
+function menu(){mode='';N.leave();G.modeMenu({title:TT,help:T('Match more pairs than your rival.','طابق أزواجًا أكثر من خصمك.'),ai:true,local:true,online:true});G.info('');}
+function start(m,w){mode=m;me=w;over=false;sc=[0,0];turn=0;open=[];lock=false;known={};if(m==='online'){if(w===0){cards=G.shuffle(EM.concat(EM));N.send({t:'init',c:cards});render();}else{cards=null;G.html('…');}}else{cards=G.shuffle(EM.concat(EM));render();}}
+function mine(){return mode==='local'||mode==='ai'&&turn===0||(mode==='online'&&turn===me);}
+function flip(i,fromNet){if(lock||open.includes(i)||cards[i]===null)return;open.push(i);known[i]=cards[i];G.beep(520,.06);render();
+ if(open.length===2){lock=true;const [a,b]=open;if(cards[a]===cards[b]){sc[turn]++;setTimeout(()=>{cards[a]=cards[b]=null;open=[];lock=false;render();if(cards.every(v=>v===null))fin();else if(mode==='ai'&&turn===1)setTimeout(ai,500);},700);G.beep(880,.15);}
+  else setTimeout(()=>{open=[];lock=false;turn=1-turn;render();if(mode==='ai'&&turn===1)setTimeout(ai,500);},1000);}
+ else if(mode==='ai'&&turn===1&&!fromNet)setTimeout(ai,500);}
+function ai(){if(over||lock||turn!==1)return;const free=cards.map((v,i)=>v===null||open.includes(i)?-1:i).filter(i=>i>=0);if(!free.length)return;let pick;if(open.length===1){const f=cards[open[0]];const m=free.find(i=>i!==open[0]&&known[i]===f&&G.rnd(10)<8);pick=m!==undefined?m:free.filter(i=>known[i]===undefined)[0];if(pick===undefined)pick=free[G.rnd(free.length)];}else{const kk=free.filter(i=>known[i]!==undefined);const pr=kk.find(i=>kk.some(j=>j!==i&&known[j]===known[i])&&G.rnd(10)<8);pick=pr!==undefined?pr:(free.filter(i=>known[i]===undefined)[0]);if(pick===undefined)pick=free[G.rnd(free.length)];}flip(pick);}
+function fin(){over=true;const w=sc[0]>sc[1]?0:sc[1]>sc[0]?1:-1;const txt=w<0?G.t('draw'):mode==='local'?'P'+(w+1)+' 🏆':(w===(mode==='online'?me:0)?G.t('win'):G.t('lose'));G.over(txt,sc[0]+' : '+sc[1],'<button class="btn g" data-o="again">'+G.t('replay')+'</button>');}
+function render(){if(!mode||!cards)return;const w=Math.min(70,Math.floor((Math.min(innerWidth,460)-30)/5)-6);G.info('<span style="color:#2d7ff9">'+sc[0]+'</span> : <span style="color:#e74c3c">'+sc[1]+'</span> · '+(mode==='local'?'P'+(turn+1):(mine()?G.t('yourturn'):G.t('theirturn'))));
+ G.html('<div class="grid" style="grid-template-columns:repeat(5,'+w+'px)">'+cards.map((c,i)=>'<div class="c" data-k="f:'+i+'" style="width:'+w+'px;height:'+w+'px;font-size:'+w*.55+'px;background:'+(c===null?'transparent':open.includes(i)?'#2b3550':'#2d7ff9')+';border-color:'+(c===null?'transparent':'')+'">'+(c===null?'':open.includes(i)?c:'?')+'</div>').join('')+'</div>');}
+G.click(k=>{if(k.startsWith('m:')){menuGo(k,TT);return;}if(!k.startsWith('f:')||!cards||over)return;const i=+k.slice(2);if(!mine()||lock)return;if(mode==='online')N.send({t:'f',i});flip(i);});
+function menuGo(k,cfg){if(k==='m:ai')start('ai',0);else if(k==='m:local')start('local',0);else if(k==='m:online')G.lobby({title:cfg,min:2,max:2,onStart:o=>start('online',o.isHost?0:1),onBack:menu});}
+N.onmsg=(f,m)=>{if(m.t==='init'){cards=m.c;render();}else if(m.t==='f'&&mode==='online')flip(m.i,true);};N.onclose=()=>{if(mode==='online'&&!over)G.over(G.t('disc'),'','<button class="btn g" data-o="menu">'+G.t('menu')+'</button>');};
+G.game({id:'memory-duel',title:TT,boot:menu,render,onOver:o=>{if(o==='menu'||mode==='online')menu();else start(mode,me);}});})();</script></body></html>
