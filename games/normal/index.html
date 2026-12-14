@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Game</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>*{-webkit-tap-highlight-color:transparent}body{font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 50% 0,#2b3550,#10131c 70%);color:#fff;text-align:center;margin:0;padding:12px;min-height:100vh}
+h1{margin:6px 0;font-size:26px;text-shadow:0 2px 8px #000}
+button,select{background:linear-gradient(#4a7df0,#2c55c4);color:#fff;border:0;border-radius:10px;padding:9px 14px;margin:3px;font-size:15px;cursor:pointer;box-shadow:0 3px 6px #0008}
+button.on{background:linear-gradient(#f0b24a,#c4852c)}select{background:#2c3550}
+input[type=text],input[type=tel],#code{padding:9px;font-size:16px;width:90px;text-align:center;border-radius:8px;border:0}
+.bar{background:#0006;border-radius:12px;padding:6px;margin:8px auto;max-width:620px}
+#st{font-size:21px;margin:10px;min-height:28px}#ex{color:#ffd98a;min-height:22px;font-size:15px}#info{color:#9fd;min-height:22px}
+#bd{display:grid;grid-template-columns:repeat(15,1fr);width:min(96vw,560px);aspect-ratio:1;margin:12px auto;padding:10px;box-sizing:border-box;border-radius:10px;background:linear-gradient(135deg,#e0b872,#c4954a);box-shadow:0 18px 40px #000a,inset 0 0 0 3px #7a5320;direction:ltr}
+.g{position:relative;cursor:pointer;background:linear-gradient(#3b2a12,#3b2a12) center/1px 100% no-repeat,linear-gradient(#3b2a12,#3b2a12) center/100% 1px no-repeat}
+.st{position:absolute;inset:6%;border-radius:50%;box-shadow:0 3px 4px #000a}
+.s1{background:radial-gradient(circle at 35% 30%,#777,#111 60%,#000)}.s2{background:radial-gradient(circle at 35% 30%,#fff,#ddd 55%,#999)}
+.st.lm::after{content:'';position:absolute;inset:36%;border-radius:50%;background:#e53935}</style></head><body>
+<h1 data-i="title"></h1>
+<div class="bar"><button id="lg" onclick="toggleLang()">العربية</button><button id="bm" onclick="toggleMusic()"></button>
+<select id="sty" onchange="setStyle(this.value)"><option value="calm" data-i="calm"></option><option value="classic" data-i="classic"></option><option value="epic" data-i="epic"></option></select>
+<label>🔊 <input type="range" id="vol" min="0" max="100" value="40" oninput="setVol(this.value)"></label>
+<button id="bs" onclick="toggleSfx()"></button></div>
+<div><button id="m_cpu" onclick="setMode('cpu')" data-i="cpu"></button><button id="m_local" onclick="setMode('local')" data-i="local"></button><button id="m_online" onclick="setMode('online')" data-i="online"></button></div>
+<div id="onl" style="display:none"><button onclick="host()" data-i="create"></button> <span data-i="or"></span> <input id="code" maxlength="4" inputmode="numeric"><button onclick="join()" data-i="join"></button><div id="info"></div></div>
+<div id="st"></div><div id="ex"></div><div id="bd"></div><button onclick="restart()" data-i="newgame"></button>
+<script>
+let S,mode='cpu',myP=1,conn=null,peer=null;
+let lastInfo=null,lang='en';try{lang=localStorage.getItem('lang')||'en';}catch(e){}
+const D={en:{musicOn:'🎵 Play music',musicOff:'⏸ Stop music',calm:'Calm music',classic:'Classical',epic:'Epic',sfxOn:'Effects: On',sfxOff:'Effects: Off',
+ cpu:'Vs Computer',local:'Two players (same device)',online:'Online',create:'Create room',or:'or',code:'Code',join:'Join',newgame:'New game',
+ turn:'Turn: ',draw:'Draw!',won:'Winner: ',you:'You',comp:'Computer',opp:'Opponent',pl:'Player',
+ connected:n=>'Connected! You are player '+n,disc:'Connection lost',room:c=>'Room code: '+c+' — share it with your friend',conning:'Connecting...',err:e=>'Error: '+e},
+ ar:{musicOn:'🎵 تشغيل الموسيقى',musicOff:'⏸ إيقاف الموسيقى',calm:'موسيقى هادئة',classic:'كلاسيكية',epic:'حماسية',sfxOn:'المؤثرات: تشغيل',sfxOff:'المؤثرات: إيقاف',
+ cpu:'ضد الكمبيوتر',local:'شخصان (نفس الجهاز)',online:'أونلاين',create:'إنشاء غرفة',or:'أو',code:'الرمز',join:'انضمام',newgame:'لعبة جديدة',
+ turn:'الدور: ',draw:'تعادل!',won:'فاز: ',you:'أنت',comp:'الكمبيوتر',opp:'الخصم',pl:'اللاعب',
+ connected:n=>'تم الاتصال! أنت اللاعب '+n,disc:'انقطع الاتصال',room:c=>'رمز الغرفة: '+c+' — أعطه لصديقك',conning:'جاري الاتصال...',err:e=>'خطأ: '+e}};
+function tr(k,...a){const v=D[lang][k];return typeof v==='function'?v(...a):v;}
+
+let AC,mg,sg,mus,musicOn=false,sfxOn=true,mvol=.4,style='calm',stepI=0,timer=null;
+const ST={calm:{bpm:66,sc:[0,2,4,7,9],root:57,type:'sine',dens:.55,dr:0},classic:{bpm:84,sc:[0,2,3,5,7,8,10],root:55,type:'triangle',dens:.7,dr:0},epic:{bpm:112,sc:[0,2,3,5,7,8,11],root:48,type:'triangle',dens:.85,dr:1}};
+function mf(n){return 440*Math.pow(2,(n-69)/12);}
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=mvol*.7;mg.connect(AC.destination);
+ sg=AC.createGain();sg.gain.value=Math.min(1,mvol*1.6);sg.connect(AC.destination);
+ mus=AC.createGain();mus.connect(mg);const d=AC.createDelay(1);d.delayTime.value=.38;const fb=AC.createGain();fb.gain.value=.35;mus.connect(d);d.connect(fb);fb.connect(d);d.connect(mg);}
+ if(AC.state==='suspended')AC.resume();}
+function tone(f,t,d,type,g,dest,f2){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ e.gain.setValueAtTime(0.0001,t);e.gain.linearRampToValueAtTime(g,t+.02);e.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(e);e.connect(dest);o.start(t);o.stop(t+d+.05);}
+function step(){const s=ST[style],t=AC.currentTime+.05,sp=60/s.bpm/2;
+ if(stepI%8===0){const b=s.root-12+[0,5,7,3][(stepI/8|0)%4];tone(mf(b),t,sp*7,'sine',.3,mus);}
+ if(Math.random()<s.dens){const n=s.root+12+s.sc[Math.floor(Math.random()*s.sc.length)]+(Math.random()<.2?12:0);tone(mf(n),t,sp*3,s.type,.14,mus);}
+ if(s.dr&&stepI%2===0)tone(130,t,.18,'sine',.5,mg,40);
+ stepI++;}
+function startTimer(){clearInterval(timer);timer=setInterval(step,60/ST[style].bpm/2*1000);}
+function updMusicBtn(){document.getElementById('bm').textContent=tr(musicOn?'musicOff':'musicOn');}
+function toggleMusic(){ac();musicOn=!musicOn;updMusicBtn();if(musicOn)startTimer();else clearInterval(timer);}
+function setStyle(v){style=v;stepI=0;if(musicOn)startTimer();}
+function setVol(v){mvol=v/100;if(mg){mg.gain.value=mvol*.7;sg.gain.value=Math.min(1,mvol*1.6);}}
+function updSfxBtn(){document.getElementById('bs').textContent=tr(sfxOn?'sfxOn':'sfxOff');}
+function toggleSfx(){sfxOn=!sfxOn;updSfxBtn();}
+function sfx(k){if(!sfxOn)return;try{ac();const t=AC.currentTime;
+ if(k==='cap'){tone(220,t,.18,'square',.25,sg,90);tone(440,t+.05,.12,'triangle',.2,sg);}
+ else if(k==='flip'){tone(600,t,.08,'triangle',.3,sg);tone(800,t+.06,.08,'triangle',.25,sg);}
+ else if(k==='dice'){for(let i=0;i<4;i++)tone(300+Math.random()*300,t+i*.05,.05,'square',.15,sg);}
+ else if(k==='ladder'){[0,4,7,12].forEach((n,i)=>tone(mf(60+n),t+i*.08,.2,'triangle',.3,sg));}
+ else if(k==='snake'){tone(500,t,.5,'sawtooth',.2,sg,80);}
+ else if(k==='win'){[0,4,7,12,16].forEach((n,i)=>tone(mf(64+n),t+i*.12,.35,'triangle',.35,sg));}
+ else if(k==='lose'){[7,3,0].forEach((n,i)=>tone(mf(55+n),t+i*.2,.4,'sine',.35,sg));}
+ else{tone(520,t,.12,'triangle',.3,sg);tone(330,t,.08,'sine',.2,sg);}}catch(e){}}
+function newGame(){S=init();draw();}
+function restart(){newGame();if(conn&&conn.open)conn.send({r:1});}
+function setMode(m){mode=m;if(m!=='online'){if(peer){peer.destroy();peer=null;conn=null;}myP=1;}
+ document.getElementById('onl').style.display=m==='online'?'block':'none';
+ for(const k of['cpu','local','online'])document.getElementById('m_'+k).className=k===m?'on':'';newGame();}
+function tryMove(m,remote){if(S.w)return;
+ if(!remote){if(mode==='cpu'&&S.t!==1)return;if(mode==='online'&&(!conn||!conn.open||S.t!==myP))return;}
+ if(!valid(S,m))return;S=apply(S,m);draw();
+ if(S.w)sfx(mode==='cpu'&&S.w===2?'lose':(S.w===3?'move':'win'));else sfx(S.fx||'move');
+ if(!remote&&mode==='online')conn.send({m});
+ if(mode==='cpu'&&!S.w&&S.t===2)setTimeout(()=>tryMove(ai(S),true),600);}
+function wire(){conn.on('open',()=>{info('connected',myP);newGame();});
+ conn.on('data',d=>{if(d.r)newGame();else if(d.m!==undefined)tryMove(d.m,true);});
+ conn.on('close',()=>info('disc'));}
+function info(k,a){lastInfo=k?[k,a]:null;document.getElementById('info').textContent=k?tr(k,a):'';}
+function host(){if(peer)peer.destroy();const c=String(Math.floor(1000+Math.random()*9000));myP=1;
+ peer=new Peer(PFX+c);peer.on('open',()=>info('room',c));
+ peer.on('connection',x=>{conn=x;wire();});peer.on('error',e=>info('err',e.type));}
+function join(){const c=document.getElementById('code').value.trim();if(!c)return;if(peer)peer.destroy();myP=2;
+ peer=new Peer();peer.on('open',()=>{conn=peer.connect(PFX+c);wire();info('conning');});peer.on('error',e=>info('err',e.type));}
+function who(p){return mode==='cpu'?tr(p===1?'you':'comp'):mode==='online'?tr(p===myP?'you':'opp'):tr('pl')+' '+p;}
+function showStatus(){document.getElementById('st').textContent=S.w===3?tr('draw'):S.w?tr('won')+who(S.w)+' 🎉':tr('turn')+who(S.t);
+ const m=(S.msg||[]).map(x=>tr(...x)).join(' — ');
+ document.getElementById('ex').textContent=[(typeof extra==='function')?extra():'',m].filter(Boolean).join(' — ');}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=tr(e.dataset.i);});
+ document.getElementById('code').placeholder=tr('code');document.title=tr('title');
+ document.getElementById('lg').textContent=lang==='en'?'العربية':'English';
+ updMusicBtn();updSfxBtn();if(lastInfo)info(lastInfo[0],lastInfo[1]);if(S)draw();}
+function toggleLang(){lang=lang==='en'?'ar':'en';try{localStorage.setItem('lang',lang);}catch(e){}applyLang();}
+Object.assign(D.en,{title:'Gomoku (Five in a Row)',rules:'Player 1 (black) starts · first to make 5 in a row wins'});Object.assign(D.ar,{title:'خمسة في صف (Gomoku)',rules:'اللاعب 1 (الأسود) يبدأ · الفائز من يكوّن 5 حجارة متتالية'});
+const PFX='gomoku-';
+const N=15;
+function init(){return{b:Array(225).fill(0),t:1,w:0,last:-1,msg:[],fx:''};}
+function valid(s,m){return !s.w&&m>=0&&m<225&&s.b[m]===0;}
+function cd(b,i,p,dr,dc){const r=Math.floor(i/N),c=i%N;let n=1,e=0;
+ for(const sg of[1,-1]){let rr=r+dr*sg,cc=c+dc*sg;while(rr>=0&&rr<N&&cc>=0&&cc<N&&b[rr*N+cc]===p){n++;rr+=dr*sg;cc+=dc*sg;}
+  if(rr>=0&&rr<N&&cc>=0&&cc<N&&b[rr*N+cc]===0)e++;}return[n,e];}
+function sc(n,e){if(n>=5)return 100000;if(e===0)return 0;if(n===4)return e===2?10000:1000;if(n===3)return e===2?1000:100;if(n===2)return e===2?100:10;return 1;}
+function score(b,i,p){let s=0;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const[n,e]=cd(b,i,p,dr,dc);s+=sc(n,e);}return s;}
+function apply(s,m){const b=s.b.slice();b[m]=s.t;let w=0;
+ for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){if(cd(b,m,s.t,dr,dc)[0]>=5)w=s.t;}
+ if(!w&&b.every(v=>v))w=3;return{b,t:3-s.t,w,last:m,msg:[],fx:'move'};}
+function ai(s){const b=s.b;if(!b.some(v=>v))return 112;let bm=[],bs=-1;
+ for(let i=0;i<225;i++){if(b[i])continue;const r=Math.floor(i/N),c=i%N;let near=false;
+  for(let dr=-2;dr<=2&&!near;dr++)for(let dc=-2;dc<=2;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N&&b[rr*N+cc]){near=true;break;}}
+  if(!near)continue;const v=score(b,i,s.t)*1.1+score(b,i,3-s.t);if(v>bs){bs=v;bm=[i];}else if(v===bs)bm.push(i);}
+ return bm[Math.floor(Math.random()*bm.length)];}
+function draw(){const bd=document.getElementById('bd');bd.innerHTML='';
+ for(let i=0;i<225;i++){const d=document.createElement('div');d.className='g';
+  if(S.b[i]){const x=document.createElement('div');x.className='st s'+S.b[i]+(S.last===i?' lm':'');d.appendChild(x);}
+  d.onclick=()=>tryMove(i);bd.appendChild(d);}
+ showStatus();}
+function extra(){return tr('rules');}
+setMode('cpu');applyLang();
+</script></body></html>
