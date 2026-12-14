@@ -4,12 +4,44 @@
 // ============================================================
 const games = [
     {
-        id: 'ghost-city',
-        title: { en: 'Ghost City', ar: 'مدينة الشبح' },
-        description: { en: 'Mini open-world driving: buy and sell cars, tune them in the workshop, take jobs, buy houses, and cruise with friends online!', ar: 'قيادة في مدينة مصغّرة: اشترِ وبع السيارات، عدّلها في الورشة، اشتغل، اشترِ بيوتاً، وتجوّل مع أصدقائك أونلاين!' },
-        icon: 'games/cars/ghost-city/cover.jpg',
+        id: 'parking-master',
+        title: { en: 'Parking Master', ar: 'ماستر الباركنج' },
+        description: { en: '10 parking levels with stars — parallel and perpendicular spots, cones and tight gaps. Earn coins and buy cars!', ar: '10 مراحل باركنج بالنجوم — ركن متوازي وعمودي ومخاريط ومساحات ضيقة. اجمع العملات واشترِ سيارات!' },
+        icon: 'games/cars/parking-master/cover.jpg',
         category: 'cars',
-        url: 'games/cars/ghost-city/index.html'
+        url: 'games/cars/parking-master/index.html'
+    },
+    {
+        id: 'circuit-rush',
+        title: { en: 'Circuit Rush', ar: 'سباق الحلبة' },
+        description: { en: 'Race 3 AI drivers or up to 4 friends online on 3 circuits. Win coins and upgrade your garage!', ar: 'تسابق ضد 3 خصوم أو مع أصدقائك أونلاين (حتى 4) على 3 حلبات. اربح العملات وطوّر الكراج!' },
+        icon: 'games/cars/circuit-rush/cover.jpg',
+        category: 'cars',
+        url: 'games/cars/circuit-rush/index.html'
+    },
+    {
+        id: 'drift-arena',
+        title: { en: 'Drift Arena', ar: 'ساحة الدرفت' },
+        description: { en: 'Slide around the cones, chain drifts for huge combos, and duel your friends online!', ar: 'انزلق حول المخاريط، اربط الدرفت لمضاعفات ضخمة، وتحدَّ أصدقاءك أونلاين!' },
+        icon: 'games/cars/drift-arena/cover.jpg',
+        category: 'cars',
+        url: 'games/cars/drift-arena/index.html'
+    },
+    {
+        id: 'traffic-rush',
+        title: { en: 'Traffic Rush', ar: 'زحمة الطريق' },
+        description: { en: 'Weave through highway traffic, score close calls, and survive as long as you can!', ar: 'تعرّج بين سيارات الطريق السريع، اجمع التجاوزات الخطيرة، وصمد أطول وقت!' },
+        icon: 'games/cars/traffic-rush/cover.jpg',
+        category: 'cars',
+        url: 'games/cars/traffic-rush/index.html'
+    },
+    {
+        id: 'drag-duel',
+        title: { en: 'Drag Duel', ar: 'مبارزة الدراج' },
+        description: { en: '400 m drag race: rev, launch and shift perfectly. Beat the AI or race friends online!', ar: 'سباق دراج 400 متر: ارفع الدوران وانطلق وغيّر الجير بدقة. اهزم الكمبيوتر أو تسابق مع أصدقائك أونلاين!' },
+        icon: 'games/cars/drag-duel/cover.jpg',
+        category: 'cars',
+        url: 'games/cars/drag-duel/index.html'
     },
     {
         id: 'neon-racer',
