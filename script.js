@@ -4,6 +4,14 @@
 // ============================================================
 const games = [
     {
+        id: 'ghost-city',
+        title: { en: 'Ghost City', ar: 'مدينة الشبح' },
+        description: { en: 'Mini open-world driving: buy and sell cars, tune them in the workshop, take jobs, buy houses, and cruise with friends online!', ar: 'قيادة في مدينة مصغّرة: اشترِ وبع السيارات، عدّلها في الورشة، اشتغل، اشترِ بيوتاً، وتجوّل مع أصدقائك أونلاين!' },
+        icon: 'games/cars/ghost-city/cover.jpg',
+        category: 'cars',
+        url: 'games/cars/ghost-city/index.html'
+    },
+    {
         id: 'neon-racer',
         title: 'Neon Racer',
         description: 'Dodge traffic in this neon 3D racing game!',
