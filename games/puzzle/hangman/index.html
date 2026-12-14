@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>hangman</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0e1220;color:#fff;font-family:system-ui,Segoe UI,Tahoma,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px;background:rgba(10,13,24,.92);backdrop-filter:blur(6px)}
+#top .sp{flex:1}.pill{background:#1b2236;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;color:#fff;text-decoration:none;cursor:pointer}
+#info{text-align:center;padding:8px 12px;opacity:.85;min-height:36px;font-size:15px}
+#stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 10px 40px}
+.btn{background:#2d7ff9;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:16px;cursor:pointer;margin:3px;min-width:80px}
+.btn.g{background:#1faa59}.btn.y{background:#e0a800;color:#111}.btn.r{background:#c0392b}.btn.d{background:#3a4156}.btn.sel{outline:3px solid #ffd23f}
+.grid{display:grid;gap:6px;justify-content:center}
+.c{display:flex;align-items:center;justify-content:center;background:#1b2236;border:1px solid rgba(255,255,255,.14);border-radius:10px;font-weight:800;cursor:pointer;transition:transform .12s,background .2s}
+.c:active{transform:scale(.94)}
+#ov{position:fixed;inset:0;z-index:20;background:rgba(6,8,16,.88);display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
+#ov .box{background:#161b2c;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:24px 30px;max-width:420px}
+h1,h2{margin:6px 0}.big{font-size:44px;font-weight:900}.mut{opacity:.7}
+input.t{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#151a28;color:#fff;font-size:22px;text-align:center;width:200px}
+</style></head>
+<body><div id="top"><a class="pill" id="back" href="../../../index.html">← Back</a><b id="ttl"></b><span class="sp"></span><span class="pill" id="best"></span><button class="pill" id="bL">ع</button></div>
+<div id="info"></div><div id="stage"></div><div id="ov"></div>
+<script>
+(function(){'use strict';const G=window.G={};const $=id=>document.getElementById(id);
+G.lang=localStorage.getItem('ghostLang')==='ar'?'ar':'en';
+G.C={en:{back:'Back',best:'Best',replay:'Play again',win:'You win!',lose:'Game over',time:'Time',moves:'Moves',score:'Score',level:'Level',start:'Start',easy:'Easy',normal:'Normal',hard:'Hard',next:'Next',again:'Try again',newbest:'New best!',lives:'Lives',left:'left'},
+ar:{back:'رجوع',best:'الأفضل',replay:'العب مرة أخرى',win:'فزت!',lose:'انتهت اللعبة',time:'الوقت',moves:'الحركات',score:'النقاط',level:'المستوى',start:'ابدأ',easy:'سهل',normal:'عادي',hard:'صعب',next:'التالي',again:'حاول مجددًا',newbest:'رقم قياسي جديد!',lives:'المحاولات',left:'متبقي'}};
+G.t=k=>{if(k&&typeof k==='object')return k[G.lang]||k.en;return G.C[G.lang][k]||G.C.en[k]||k;};
+G.$=$;G.rnd=n=>Math.floor(Math.random()*n);G.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=G.rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+G.html=h=>{$('stage').innerHTML=h;};G.info=h=>{$('info').innerHTML=h;};
+G.click=fn=>$('stage').addEventListener('click',e=>{const el=e.target&&e.target.closest?e.target.closest('[data-k]'):null;if(el)fn(el.dataset.k,el,e);});
+G.key=fn=>addEventListener('keydown',fn);
+G.bk=()=>'gb_'+G.cfg.id;G.best=()=>+localStorage.getItem(G.bk())||0;
+G.setBest=(v,low)=>{const b=localStorage.getItem(G.bk());const better=b===null||(low?v<+b:v>+b);if(better){try{localStorage.setItem(G.bk(),v);}catch(e){}}G.showBest();return better;};
+G.showBest=()=>{const b=localStorage.getItem(G.bk());$('best').textContent=G.t('best')+': '+(b===null?'-':b);};
+G.over=(title,body,btns)=>{const o=$('ov');o.style.display='flex';o.innerHTML='<div class="box"><h1>'+title+'</h1><div style="margin:10px 0">'+(body||'')+'</div>'+(btns||'<button class="btn g" data-o="again">'+G.t('replay')+'</button>')+'</div>';};
+G.hideOver=()=>{$('ov').style.display='none';};
+$('ov').addEventListener('click',e=>{const el=e.target.closest?e.target.closest('[data-o]'):null;if(el){G.hideOver();G.cfg.onOver&&G.cfg.onOver(el.dataset.o);}});
+let AC=null;G.beep=(f,d,t)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}};
+G.fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+G.game=cfg=>{G.cfg=cfg;$('ttl').textContent=G.t(cfg.title);document.title=cfg.title.en;G.showBest();cfg.boot();};
+function applyLang(){document.documentElement.lang=G.lang;document.documentElement.dir=G.lang==='ar'?'rtl':'ltr';$('bL').textContent=G.lang==='ar'?'EN':'ع';$('back').textContent=(G.lang==='ar'?'→ ':'← ')+G.t('back');if(G.cfg){$('ttl').textContent=G.t(G.cfg.title);G.showBest();G.cfg.render&&G.cfg.render();}}
+$('bL').onclick=()=>{G.lang=G.lang==='ar'?'en':'ar';localStorage.setItem('ghostLang',G.lang);applyLang();};
+applyLang();})();
+</script><script>
+(function(){const W={en:['PLANET','GARDEN','ROCKET','BRIDGE','CASTLE','DRAGON','FOREST','GUITAR','ISLAND','JUNGLE','MIRROR','PUZZLE','SUNSET','TURTLE','WINDOW','CAMERA','DESERT','ENGINE','FLOWER','HARBOR'],ar:['مدرسة','سفينة','حديقة','طائرة','مكتبة','قلعة','صحراء','جزيرة','سحابة','نافذة','مفتاح','كتاب','قمر','وردة','شجرة','بحيرة','جبل','ساعة','نجمة','حصان']};
+const AL={en:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),ar:'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('')};let word='',gs=[],miss=0,lang0='',streak=0;const MAX=7;
+function start(){lang0=G.lang;const l=W[G.lang];word=l[G.rnd(l.length)];gs=[];miss=0;render();}
+function norm(c){return c.replace(/[أإآ]/g,'ا').replace(/[ةه]/g,c=>c);}
+function render(){if(lang0!==G.lang){start();return;}G.info(G.t('lives')+': '+(MAX-miss)+' · '+G.t('score')+': '+streak);const art=['😀','🙂','😐','😕','😟','😨','😱','💀'][miss];
+ G.html('<div class="big" style="font-size:70px">'+art+'</div><div class="big" style="letter-spacing:8px;direction:ltr">'+word.split('').map(c=>gs.includes(c)||miss>=MAX?c:'_').join(' ')+'</div><div class="grid" style="grid-template-columns:repeat(9,36px);gap:5px;direction:ltr">'+AL[G.lang].map(c=>'<div class="c" data-k="'+c+'" style="width:36px;height:40px;font-size:18px;opacity:'+(gs.includes(c)?.3:1)+'">'+c+'</div>').join('')+'</div>');}
+function guess(c){if(gs.includes(c)||miss>=MAX)return;gs.push(c);if(!word.includes(c)){miss++;G.beep(150,.15,'sawtooth');}else G.beep(700,.06);render();
+ if(word.split('').every(x=>gs.includes(x))){streak++;G.setBest(streak);G.over(G.t('win'),word,'<button class="btn g" data-o="next">'+G.t('next')+'</button>');}else if(miss>=MAX){const s=streak;streak=0;G.over(G.t('lose'),word+(s?'<br>'+G.t('score')+': '+s:''),'<button class="btn g" data-o="again">'+G.t('replay')+'</button>');}}
+G.click(k=>{if(AL[G.lang].includes(k))guess(k);});G.key(e=>{const c=e.key.length===1?e.key.toUpperCase():'';if(AL[G.lang].includes(c))guess(c);else if(AL[G.lang].includes(e.key))guess(e.key);});
+G.game({id:'hangman',title:{en:'Hangman',ar:'المشنقة'},boot:start,render,onOver:o=>{start();}});})();</script></body></html>
