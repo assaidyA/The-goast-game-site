@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إكس أو</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>body{font-family:Tahoma,Arial,sans-serif;background:#1e2430;color:#fff;text-align:center;margin:0;padding:16px}
+button{background:#3d6fe0;color:#fff;border:0;border-radius:8px;padding:10px 16px;margin:4px;font-size:16px;cursor:pointer}
+button.on{background:#e0a33d}input{padding:9px;font-size:16px;width:90px;text-align:center;border-radius:8px;border:0}
+#st{font-size:22px;margin:14px;min-height:30px}#info{color:#9fd;min-height:24px}#bd{display:grid;grid-template-columns:repeat(3,100px);gap:6px;justify-content:center;margin:10px auto;direction:ltr}.c{width:100px;height:100px;background:#2f3a4f;border-radius:10px;font-size:60px;line-height:100px;cursor:pointer}.c.w{background:#2e8b57}</style></head><body>
+<h1>إكس أو</h1>
+<div><button id="m_cpu" onclick="setMode('cpu')">ضد الكمبيوتر</button><button id="m_local" onclick="setMode('local')">شخصان (نفس الجهاز)</button><button id="m_online" onclick="setMode('online')">أونلاين</button></div>
+<div id="onl" style="display:none"><button onclick="host()">إنشاء غرفة</button> أو <input id="code" placeholder="الرمز" maxlength="4" inputmode="numeric"><button onclick="join()">انضمام</button><div id="info"></div></div>
+<div id="st"></div><div id="bd"></div><button onclick="restart()">لعبة جديدة</button>
+<script>
+let S,mode='cpu',myP=1,conn=null,peer=null;
+function newGame(){S=init();draw();}
+function restart(){newGame();if(conn&&conn.open)conn.send({r:1});}
+function setMode(m){mode=m;if(m!=='online'){if(peer){peer.destroy();peer=null;conn=null;}myP=1;}
+ document.getElementById('onl').style.display=m==='online'?'block':'none';
+ for(const k of['cpu','local','online'])document.getElementById('m_'+k).className=k===m?'on':'';newGame();}
+function tryMove(m,remote){if(S.w)return;
+ if(!remote){if(mode==='cpu'&&S.t!==1)return;if(mode==='online'&&(!conn||!conn.open||S.t!==myP))return;}
+ if(!valid(S,m))return;S=apply(S,m);draw();
+ if(!remote&&mode==='online')conn.send({m});
+ if(mode==='cpu'&&!S.w&&S.t===2)setTimeout(()=>tryMove(ai(S),true),350);}
+function wire(){conn.on('open',()=>{info('تم الاتصال! أنت اللاعب '+myP);newGame();});
+ conn.on('data',d=>{if(d.r)newGame();else if(d.m!==undefined)tryMove(d.m,true);});
+ conn.on('close',()=>info('انقطع الاتصال'));}
+function info(t){document.getElementById('info').textContent=t;}
+function host(){if(peer)peer.destroy();const c=String(Math.floor(1000+Math.random()*9000));myP=1;
+ peer=new Peer(PFX+c);peer.on('open',()=>info('رمز الغرفة: '+c+' — أعطه لصديقك'));
+ peer.on('connection',x=>{conn=x;wire();});peer.on('error',e=>info('خطأ: '+e.type));}
+function join(){const c=document.getElementById('code').value.trim();if(!c)return;if(peer)peer.destroy();myP=2;
+ peer=new Peer();peer.on('open',()=>{conn=peer.connect(PFX+c);wire();info('جاري الاتصال...');});peer.on('error',e=>info('خطأ: '+e.type));}
+function who(p){return mode==='cpu'?(p===1?'أنت':'الكمبيوتر'):mode==='online'?(p===myP?'أنت':'الخصم'):'اللاعب '+p;}
+function showStatus(){const el=document.getElementById('st');
+ el.textContent=S.w===3?'تعادل!':S.w?'فاز: '+who(S.w)+' 🎉':'الدور: '+who(S.t);}
+const PFX='xo-game-';
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function init(){return{b:Array(9).fill(0),t:1,w:0,l:null};}
+function valid(s,m){return !s.w&&s.b[m]===0;}
+function apply(s,m){const b=s.b.slice();b[m]=s.t;let w=0,l=null;
+ for(const x of L)if(b[x[0]]&&b[x[0]]===b[x[1]]&&b[x[1]]===b[x[2]]){w=b[x[0]];l=x;}
+ if(!w&&b.every(v=>v))w=3;return{b,t:3-s.t,w,l};}
+function mm(s,me){if(s.w)return s.w===3?0:(s.w===me?10:-10);let best=s.t===me?-99:99;
+ for(let i=0;i<9;i++)if(s.b[i]===0){const v=mm(apply(s,i),me);best=s.t===me?Math.max(best,v):Math.min(best,v);}return best;}
+function ai(s){let bm=[],bs=-99;for(let i=0;i<9;i++)if(s.b[i]===0){const v=mm(apply(s,i),s.t);if(v>bs){bs=v;bm=[i];}else if(v===bs)bm.push(i);}
+ return bm[Math.floor(Math.random()*bm.length)];}
+function draw(){const bd=document.getElementById('bd');bd.innerHTML='';
+ S.b.forEach((v,i)=>{const d=document.createElement('div');d.className='c'+(S.l&&S.l.includes(i)?' w':'');
+ d.textContent=v===1?'X':v===2?'O':'';d.style.color=v===1?'#ff6b6b':'#6bd0ff';d.onclick=()=>tryMove(i);bd.appendChild(d);});showStatus();}
+setMode('cpu');
+</script></body></html>
