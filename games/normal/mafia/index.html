@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>mafia</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0e1220;color:#fff;font-family:system-ui,Segoe UI,Tahoma,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px;background:rgba(10,13,24,.92);backdrop-filter:blur(6px)}
+#top .sp{flex:1}.pill{background:#1b2236;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;color:#fff;text-decoration:none;cursor:pointer}
+#info{text-align:center;padding:8px 12px;opacity:.85;min-height:36px;font-size:15px}
+#stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 10px 40px}
+.btn{background:#2d7ff9;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:16px;cursor:pointer;margin:3px;min-width:80px}
+.btn.g{background:#1faa59}.btn.y{background:#e0a800;color:#111}.btn.r{background:#c0392b}.btn.d{background:#3a4156}.btn.sel{outline:3px solid #ffd23f}
+.grid{display:grid;gap:6px;justify-content:center}
+.c{display:flex;align-items:center;justify-content:center;background:#1b2236;border:1px solid rgba(255,255,255,.14);border-radius:10px;font-weight:800;cursor:pointer;transition:transform .12s,background .2s}
+.c:active{transform:scale(.94)}
+#ov{position:fixed;inset:0;z-index:20;background:rgba(6,8,16,.88);display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
+#ov .box{background:#161b2c;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:24px 30px;max-width:420px}
+h1,h2{margin:6px 0}.big{font-size:44px;font-weight:900}.mut{opacity:.7}
+input.t{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#151a28;color:#fff;font-size:22px;text-align:center;width:200px}
+</style></head>
+<body><div id="top"><a class="pill" id="back" href="../../../index.html">← Back</a><b id="ttl"></b><span class="sp"></span><span class="pill" id="best"></span><button class="pill" id="bL">ع</button></div>
+<div id="info"></div><div id="stage"></div><div id="ov"></div>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+(function(){'use strict';const G=window.G={};const $=id=>document.getElementById(id);
+G.lang=localStorage.getItem('ghostLang')==='ar'?'ar':'en';
+G.C={en:{back:'Back',best:'Best',replay:'Play again',win:'You win!',lose:'Game over',time:'Time',moves:'Moves',score:'Score',level:'Level',start:'Start',easy:'Easy',normal:'Normal',hard:'Hard',next:'Next',again:'Try again',newbest:'New best!',lives:'Lives',left:'left'},
+ar:{back:'رجوع',best:'الأفضل',replay:'العب مرة أخرى',win:'فزت!',lose:'انتهت اللعبة',time:'الوقت',moves:'الحركات',score:'النقاط',level:'المستوى',start:'ابدأ',easy:'سهل',normal:'عادي',hard:'صعب',next:'التالي',again:'حاول مجددًا',newbest:'رقم قياسي جديد!',lives:'المحاولات',left:'متبقي'}};
+G.t=k=>{if(k&&typeof k==='object')return k[G.lang]||k.en;return G.C[G.lang][k]||G.C.en[k]||k;};
+G.$=$;G.rnd=n=>Math.floor(Math.random()*n);G.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=G.rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+G.html=h=>{$('stage').innerHTML=h;};G.info=h=>{$('info').innerHTML=h;};
+G.click=fn=>$('stage').addEventListener('click',e=>{const el=e.target&&e.target.closest?e.target.closest('[data-k]'):null;if(el)fn(el.dataset.k,el,e);});
+G.key=fn=>addEventListener('keydown',fn);
+G.bk=()=>'gb_'+G.cfg.id;G.best=()=>+localStorage.getItem(G.bk())||0;
+G.setBest=(v,low)=>{const b=localStorage.getItem(G.bk());const better=b===null||(low?v<+b:v>+b);if(better){try{localStorage.setItem(G.bk(),v);}catch(e){}}G.showBest();return better;};
+G.showBest=()=>{const b=localStorage.getItem(G.bk());$('best').textContent=G.t('best')+': '+(b===null?'-':b);};
+G.over=(title,body,btns)=>{const o=$('ov');o.style.display='flex';o.innerHTML='<div class="box"><h1>'+title+'</h1><div style="margin:10px 0">'+(body||'')+'</div>'+(btns||'<button class="btn g" data-o="again">'+G.t('replay')+'</button>')+'</div>';};
+G.hideOver=()=>{$('ov').style.display='none';};
+$('ov').addEventListener('click',e=>{const el=e.target.closest?e.target.closest('[data-o]'):null;if(el){G.hideOver();G.cfg.onOver&&G.cfg.onOver(el.dataset.o);}});
+let AC=null;G.beep=(f,d,t)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}};
+G.fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+G.game=cfg=>{G.cfg=cfg;$('ttl').textContent=G.t(cfg.title);document.title=cfg.title.en;G.showBest();cfg.boot();};
+function applyLang(){document.documentElement.lang=G.lang;document.documentElement.dir=G.lang==='ar'?'rtl':'ltr';$('bL').textContent=G.lang==='ar'?'EN':'ع';$('back').textContent=(G.lang==='ar'?'→ ':'← ')+G.t('back');if(G.cfg){$('ttl').textContent=G.t(G.cfg.title);G.showBest();G.cfg.render&&G.cfg.render();}}
+$('bL').onclick=()=>{G.lang=G.lang==='ar'?'en':'ar';localStorage.setItem('ghostLang',G.lang);applyLang();};
+applyLang();})();
+</script><script>
+(function(){const G=window.G,$=G.$;
+G.C.en.online='Online';G.C.ar.online='أونلاين';
+Object.assign(G.C.en,{create:'Create room',join:'Join room',code:'Room code',name:'Your name',players:'Players',startg:'Start game',waitHost:'Waiting for the host to start…',failed:'Could not connect. Check the code and open the game from an https link.',connecting:'Connecting…',full:'Room is full',vsai:'Play vs AI',local:'2 players, one device',roomHint:'Share this code with your friends',bots:'Bots',disc:'Opponent disconnected',needmore:'Need more players',yourturn:'Your turn',theirturn:"Opponent's turn",you:'You',opp:'Opponent',round:'Round',draw:'Draw',leave:'Leave'});
+Object.assign(G.C.ar,{create:'إنشاء غرفة',join:'دخول غرفة',code:'رمز الغرفة',name:'اسمك',players:'اللاعبون',startg:'ابدأ اللعبة',waitHost:'بانتظار المضيف ليبدأ…',failed:'تعذّر الاتصال. تأكد من الرمز وافتح اللعبة من رابط https.',connecting:'جارٍ الاتصال…',full:'الغرفة ممتلئة',vsai:'العب ضد الكمبيوتر',local:'لاعبان على جهاز واحد',roomHint:'شارك هذا الرمز مع أصدقائك',bots:'روبوتات',disc:'انقطع الخصم',needmore:'يلزم مزيد من اللاعبين',yourturn:'دورك',theirturn:'دور الخصم',you:'أنت',opp:'الخصم',round:'الجولة',draw:'تعادل',leave:'خروج'});
+const N=G.net={mode:'solo',peer:null,conns:{},hc:null,id:'host',code:'',names:{},onmsg:null,onplayers:null,onstart:null,onclose:null};
+N.name=localStorage.getItem('gcName')||('Player'+(10+G.rnd(90)));
+N.ids=()=>N.mode==='host'?['host'].concat(Object.keys(N.conns)):N.mode==='client'?(N.order||['host',N.id]):['host'];
+const list=()=>N.ids().map(i=>({id:i,n:N.names[i]||'…'}));
+function push(){const l=list();Object.values(N.conns).forEach(c=>c.open&&c.send({meta:'players',list:l,order:N.ids()}));N.onplayers&&N.onplayers();}
+N.host=(max,ok,fail)=>{N.code=String(1000+G.rnd(9000));N.mode='host';N.id='host';N.names.host=N.name;let p;try{p=new Peer('ghostparty-'+N.code);}catch(e){N.mode='solo';return fail&&fail();}N.peer=p;
+ p.on('open',()=>ok&&ok());p.on('error',e=>{if(e&&e.type==='unavailable-id')return N.host(max,ok,fail);N.mode='solo';fail&&fail();});
+ p.on('connection',c=>{c.on('open',()=>{if(Object.keys(N.conns).length>=max-1||N.started){c.send({meta:'full'});setTimeout(()=>c.close(),300);return;}N.conns[c.peer]=c;});
+  c.on('data',d=>{if(d.meta==='hello'){N.names[c.peer]=String(d.n||'Player').slice(0,14);push();}else if(d.m!==undefined)N.onmsg&&N.onmsg(c.peer,d.m);});
+  c.on('close',()=>{delete N.conns[c.peer];delete N.names[c.peer];push();N.onclose&&N.onclose(c.peer);});});};
+N.join=(code,ok,fail)=>{N.mode='client';N.code=code;let p;try{p=new Peer();}catch(e){N.mode='solo';return fail&&fail();}N.peer=p;const to=setTimeout(()=>{N.mode='solo';fail&&fail();},9000);
+ p.on('error',()=>{clearTimeout(to);N.mode='solo';fail&&fail();});
+ p.on('open',id=>{N.id=id;const c=p.connect('ghostparty-'+code,{reliable:true});N.hc=c;c.on('open',()=>{clearTimeout(to);c.send({meta:'hello',n:N.name});ok&&ok();});
+  c.on('data',d=>{if(d.meta==='players'){d.list.forEach(x=>N.names[x.id]=x.n);N.order=d.order;N.onplayers&&N.onplayers();}else if(d.meta==='full'){N.mode='solo';fail&&fail('full');}else if(d.meta==='start'){N.started=true;N.onstart&&N.onstart(d);}else if(d.m!==undefined)N.onmsg&&N.onmsg('host',d.m);});
+  c.on('close',()=>{N.mode='solo';N.onclose&&N.onclose('host');});});};
+N.send=m=>{if(N.mode==='host')Object.values(N.conns).forEach(c=>c.open&&c.send({m}));else if(N.mode==='client'&&N.hc&&N.hc.open)N.hc.send({m});};
+N.to=(id,m)=>{const c=N.conns[id];if(c&&c.open)c.send({m});};
+N.leave=()=>{try{N.peer&&N.peer.destroy();}catch(e){}N.peer=null;N.conns={};N.hc=null;N.mode='solo';N.started=false;N.id='host';N.names={};};
+G.lobby=cfg=>{N.leave();N.onstart=null;let bots=cfg.bots?Math.max(0,cfg.min-1):0;
+ const nm=()=>{const e=$('nmI');if(e&&e.value){N.name=e.value.slice(0,14);localStorage.setItem('gcName',N.name);}};
+ function menu(){G.over(G.t(cfg.title),'<input class="t" id="nmI" maxlength="14" value="'+N.name+'"><br><button class="btn g" data-n="create">'+G.t('create')+'</button><br><input class="t" id="cdI" maxlength="4" inputmode="numeric" placeholder="'+G.t('code')+'" style="width:130px"><button class="btn y" data-n="join">'+G.t('join')+'</button><div id="lm" class="mut" style="min-height:24px"></div>','<button class="btn d" data-n="back">'+G.t('leave')+'</button>');}
+ function room(){const l=list();let h='<div class="mut">'+G.t('roomHint')+'</div><div class="big" style="color:#ffd23f">'+N.code+'</div><h3>'+G.t('players')+' ('+(l.length+(N.mode==='host'?bots:0))+'/'+cfg.max+')</h3><div>'+l.map(x=>'<div class="pill" style="display:inline-block;margin:3px">👤 '+x.n+'</div>').join('')+(N.mode==='host'&&bots?'<div class="pill" style="display:inline-block;margin:3px">🤖 ×'+bots+'</div>':'')+'</div>';
+  if(N.mode==='host'&&cfg.bots)h+='<div>'+G.t('bots')+': <button class="btn d" data-n="b-">−</button> '+bots+' <button class="btn d" data-n="b+">＋</button></div>';
+  const tot=l.length+(N.mode==='host'?bots:0);let b='';if(N.mode==='host')b+='<button class="btn g" data-n="go" '+(tot<cfg.min||tot>cfg.max?'disabled':'')+'>'+G.t('startg')+'</button>';else h+='<div class="sub">'+G.t('waitHost')+'</div>';
+  G.over(G.t(cfg.title),h,b+'<button class="btn d" data-n="back">'+G.t('leave')+'</button>');}
+ N.onplayers=room;N.onstart=d=>{G.hideOver();cfg.onStart({ids:d.ids,names:d.names,bots:d.bots||0,isHost:false,extra:d.extra});};
+ N.onclose=()=>{if(N.mode==='solo'){G.toast&&0;}};
+ $('ov').onclick=e=>{const el=e.target.closest&&e.target.closest('[data-n]');if(!el)return;const a=el.dataset.n;nm();const lm=$('lm');
+  if(a==='create'){if(lm)lm.textContent=G.t('connecting');N.host(cfg.max,room,()=>{const m=$('lm');if(m)m.textContent=G.t('failed');});}
+  else if(a==='join'){const c=($('cdI')||{}).value;if(!c||c.length!==4)return;if(lm)lm.textContent=G.t('connecting');N.join(c,room,r=>{const m=$('lm');if(m)m.textContent=r==='full'?G.t('full'):G.t('failed');});}
+  else if(a==='b-'){bots=Math.max(0,bots-1);room();}else if(a==='b+'){bots=Math.min(cfg.max-list().length,bots+1);room();}
+  else if(a==='go'){N.started=true;const ids=N.ids(),extra=cfg.extra?cfg.extra():null;Object.values(N.conns).forEach(c=>c.open&&c.send({meta:'start',ids,names:N.names,bots,extra}));G.hideOver();$('ov').onclick=null;cfg.onStart({ids,names:N.names,bots,isHost:true,extra});}
+  else if(a==='back'){N.leave();G.hideOver();cfg.onBack&&cfg.onBack();}};
+ menu();};
+G.modeMenu=cfg=>{G.html('<h2>'+G.t(cfg.title)+'</h2><div class="mut" style="max-width:420px;text-align:center">'+G.t(cfg.help)+'</div>'+(cfg.ai?'<button class="btn g" data-k="m:ai">🤖 '+G.t('vsai')+'</button>':'')+(cfg.local?'<button class="btn y" data-k="m:local">👥 '+G.t('local')+'</button>':'')+(cfg.online?'<button class="btn" data-k="m:online">🌐 '+G.t('online')+'</button>':''));};
+})();
+</script><script>
+(function(){const N=G.net,$=G.$;
+G.C.en.mf_title='Mafia';G.C.ar.mf_title='المافيا';
+const TX={en:{title:'Mafia',help:'Hidden roles! The Mafia kills at night, the Doctor saves one person, the Detective investigates, and everyone votes by day. Play with friends online or with bots.',solo:'Play with bots',
+mafia:'Mafia',doctor:'Doctor',detective:'Detective',villager:'Villager',role:'Your role',rm:'Kill someone — pick your target',rd:'Save someone tonight',rt:'Investigate one player',rv:'Sleep tight. Find the Mafia by day.',
+night:'Night',day:'Day',end:'Game over',vote:'Vote to eliminate',alive:'Alive',dead:'Dead',tl:'Time',chat:'Chat',send:'Send',mates:'Your partners',probeM:'is MAFIA!',probeN:'is not Mafia.',town:'The Town wins!',maf:'The Mafia wins!',
+l_start:'The game begins. Night falls…',l_died:'{p} was killed in the night. They were a {r}.',l_saved:'Someone was attacked, but the Doctor saved them!',l_quiet:'A quiet night. Nobody died.',l_out:'{p} was voted out. They were a {r}.',l_tie:'The vote was tied. Nobody was eliminated.',l_novote:'Nobody voted.',
+sel:'Selected',locked:'Locked in',spect:'You are out. Watch the game.',again:'Play again',players:'Players',skipv:'Skip vote',hint:'Tip: discuss in chat, then vote before the timer ends.'},
+ar:{title:'المافيا',help:'أدوار سرية! المافيا تقتل ليلًا، والطبيب ينقذ شخصًا، والمحقق يحقق، والجميع يصوّت نهارًا. العب مع أصدقائك أونلاين أو مع روبوتات.',solo:'العب مع روبوتات',
+mafia:'مافيا',doctor:'طبيب',detective:'محقق',villager:'مواطن',role:'دورك',rm:'اقتل أحدًا — اختر هدفك',rd:'أنقذ أحدًا الليلة',rt:'حقّق مع لاعب واحد',rv:'نم قرير العين. اكتشف المافيا نهارًا.',
+night:'ليل',day:'نهار',end:'انتهت اللعبة',vote:'صوّت لإقصاء لاعب',alive:'حي',dead:'ميت',tl:'الوقت',chat:'الدردشة',send:'إرسال',mates:'شركاؤك',probeM:'مافيا!',probeN:'ليس مافيا.',town:'فازت المدينة!',maf:'فازت المافيا!',
+l_start:'بدأت اللعبة. يحل الليل…',l_died:'قُتل {p} في الليل. كان {r}.',l_saved:'تعرّض أحدهم لهجوم لكن الطبيب أنقذه!',l_quiet:'ليلة هادئة. لم يمت أحد.',l_out:'تم إقصاء {p} بالتصويت. كان {r}.',l_tie:'تعادل التصويت. لم يُقصَ أحد.',l_novote:'لم يصوّت أحد.',
+sel:'المحدد',locked:'تم الاختيار',spect:'خرجت من اللعبة. شاهد الباقي.',again:'العب مرة أخرى',players:'اللاعبون',skipv:'تخطّي التصويت',hint:'نصيحة: ناقشوا في الدردشة ثم صوّتوا قبل انتهاء الوقت.'}};
+const tx=(k,o)=>{let s=(TX[G.lang][k]||TX.en[k]||k);if(o)for(const a in o)s=s.replace('{'+a+'}',o[a]);return s;};
+const ROLE_ICON={mafia:'🔪',doctor:'💉',detective:'🕵️',villager:'🧑'};
+let H=null,snap=null,tick=null,hostMode=false,myId='host',sel=null,chatLog=[];
+/* ---------- host logic ---------- */
+function mafiaCount(n){return n<=5?1:n<=8?2:n<=11?3:4;}
+function hostStart(ids,names,bots){H={players:[],phase:'night',day:1,t:30,acts:{},votes:{},probes:{},log:[{k:'l_start'}],winner:null};ids.forEach(i=>H.players.push({id:i,n:names[i]||'Player',bot:false,alive:true}));for(let b=1;b<=bots;b++)H.players.push({id:'bot'+b,n:'🤖 Bot '+b,bot:true,alive:true});
+ const n=H.players.length,roles=[];for(let i=0;i<mafiaCount(n);i++)roles.push('mafia');roles.push('doctor','detective');while(roles.length<n)roles.push('villager');G.shuffle(roles);H.players.forEach((p,i)=>p.role=roles[i]);
+ clearInterval(tick);tick=setInterval(hostTick,1000);beginNight(true);}
+const alive=()=>H.players.filter(p=>p.alive),P=id=>H.players.find(p=>p.id===id);
+function beginNight(first){H.phase='night';H.t=30;H.acts={};H.votes={};if(!first)H.day++;
+ alive().filter(p=>p.bot).forEach(b=>{if(b.role==='villager')return;const opts=alive().filter(p=>b.role==='mafia'?p.role!=='mafia':p.id!==b.id||b.role==='doctor');const t=opts[G.rnd(opts.length)];setTimeout(()=>{if(H&&H.phase==='night')H.acts[b.id]=t.id;},1500+G.rnd(8000));});
+ broadcast();}
+function resolveNight(){const mv={};alive().filter(p=>p.role==='mafia').forEach(m=>{const t=H.acts[m.id];if(t)mv[t]=(mv[t]||0)+1;});let victim=null,mx=0;const top=[];for(const t in mv){if(mv[t]>mx){mx=mv[t];top.length=0;top.push(t);}else if(mv[t]===mx)top.push(t);}if(top.length)victim=top[G.rnd(top.length)];
+ const doc=alive().find(p=>p.role==='doctor'),saved=doc?H.acts[doc.id]:null;const det=alive().find(p=>p.role==='detective');
+ if(det&&H.acts[det.id]){const tg=P(H.acts[det.id]);(H.probes[det.id]=H.probes[det.id]||[]).push({id:tg.id,mafia:tg.role==='mafia'});}
+ if(victim&&victim===saved)H.log.push({k:'l_saved'});else if(victim){const v=P(victim);v.alive=false;H.log.push({k:'l_died',p:v.n,r:v.role});}else H.log.push({k:'l_quiet'});
+ if(!checkEnd()){H.phase='day';H.t=60;H.votes={};
+  alive().filter(p=>p.bot).forEach(b=>{setTimeout(()=>{if(H&&H.phase==='day'&&b.alive){const opts=alive().filter(p=>p.id!==b.id&&(b.role!=='mafia'||p.role!=='mafia'));if(opts.length)H.votes[b.id]=opts[G.rnd(opts.length)].id;}},3000+G.rnd(35000));});}
+ broadcast();}
+function resolveDay(){const tally={};Object.values(H.votes).forEach(t=>{if(t!=='skip')tally[t]=(tally[t]||0)+1;});let top=[],mx=0;for(const t in tally){if(tally[t]>mx){mx=tally[t];top=[t];}else if(tally[t]===mx)top.push(t);}
+ if(!mx)H.log.push({k:'l_novote'});else if(top.length>1)H.log.push({k:'l_tie'});else{const v=P(top[0]);v.alive=false;H.log.push({k:'l_out',p:v.n,r:v.role});}
+ if(!checkEnd())beginNight();else broadcast();}
+function checkEnd(){const m=alive().filter(p=>p.role==='mafia').length,o=alive().length-m;if(m===0){H.winner='town';}else if(m>=o){H.winner='mafia';}if(H.winner){H.phase='end';clearInterval(tick);return true;}return false;}
+function needActors(){return alive().filter(p=>!p.bot&&['mafia','doctor','detective'].includes(p.role));}
+function hostTick(){if(!H||H.phase==='end')return;H.t--;
+ if(H.phase==='night'){const done=needActors().every(p=>H.acts[p.id]);const botsDone=alive().filter(p=>p.bot&&p.role!=='villager').every(p=>H.acts[p.id]);if(H.t<=0||(done&&botsDone&&H.t<27))resolveNight();else broadcast();}
+ else if(H.phase==='day'){const humans=alive().filter(p=>!p.bot),all=alive().every(p=>H.votes[p.id]);if(H.t<=0||(all&&H.t<57))resolveDay();else broadcast();}}
+function snapFor(pid){const me=P(pid);return{t:'snap',phase:H.phase,day:H.day,tl:H.t,winner:H.winner,log:H.log.slice(-20),
+ players:H.players.map(p=>({id:p.id,n:p.n,alive:p.alive,bot:p.bot,role:(H.phase==='end'||!p.alive||(me&&me.role==='mafia'&&p.role==='mafia'))?p.role:null})),
+ me:{id:pid,role:me?me.role:null,alive:me?me.alive:false,act:H.acts[pid]||null,vote:H.votes[pid]||null},probes:H.probes[pid]||[]};}
+function broadcast(){H.players.forEach(p=>{if(p.bot)return;const s=snapFor(p.id);if(p.id==='host')onSnap(s);else N.to(p.id,s);});}
+function hostMsg(from,m){if(!H)return;const p=P(from);if(!p)return;if(m.t==='act'&&H.phase==='night'&&p.alive&&['mafia','doctor','detective'].includes(p.role)){const tg=P(m.id);if(tg&&tg.alive){H.acts[from]=m.id;broadcast();}}
+ else if(m.t==='vote'&&H.phase==='day'&&p.alive){if(m.id==='skip'||(P(m.id)&&P(m.id).alive)){H.votes[from]=m.id;broadcast();}}
+ else if(m.t==='chat'&&H.phase==='day'&&p.alive){const c={t:'chat',n:p.n,x:String(m.x||'').slice(0,120)};onChat(c);N.send(c);}}
+/* ---------- client ---------- */
+function send(m){if(hostMode)hostMsg('host',m);else N.send(m);}
+function onSnap(s){snap=s;if(s.phase==='night'||s.phase==='day'){if(sel&&(!s.players.find(p=>p.id===sel&&p.alive)))sel=null;}render();}
+function onChat(c){chatLog.push(c);if(chatLog.length>40)chatLog.shift();const el=$('chat');if(el){el.innerHTML=chatLog.map(x=>'<div><b>'+x.n+':</b> '+x.x.replace(/</g,'&lt;')+'</div>').join('');el.scrollTop=1e6;}}
+N.onmsg=(from,m)=>{if(from==='host'){if(m.t==='snap')onSnap(m);else if(m.t==='chat')onChat(m);}else hostMsg(from,m);};
+function render(){if(!snap){return;}const keep=$('cin')?$('cin').value:'',had=$('cin')&&document.activeElement===$('cin');const s=snap,me=s.me,r=me.role;const ph=s.phase==='night'?tx('night'):s.phase==='day'?tx('day'):tx('end');
+ let h='<div class="pill" style="font-size:18px">'+(s.phase==='night'?'🌙':s.phase==='day'?'☀️':'🏁')+' '+ph+' '+s.day+(s.phase==='end'?'':' · ⏱ '+Math.max(0,s.tl))+'</div>';
+ h+='<div class="card" style="background:#161b2c;border-radius:14px;padding:10px 16px;text-align:center"><div class="mut">'+tx('role')+'</div><div style="font-size:26px;font-weight:900;color:'+(r==='mafia'?'#ff6b6b':'#6ff28c')+'">'+ROLE_ICON[r]+' '+tx(r)+'</div>';
+ if(r==='mafia'){const mates=s.players.filter(p=>p.role==='mafia'&&p.id!==me.id).map(p=>p.n);if(mates.length)h+='<div class="mut">'+tx('mates')+': '+mates.join(', ')+'</div>';}
+ if(me.alive&&s.phase==='night')h+='<div style="margin-top:6px">'+tx(r==='mafia'?'rm':r==='doctor'?'rd':r==='detective'?'rt':'rv')+'</div>';if(!me.alive&&s.phase!=='end')h+='<div class="mut">'+tx('spect')+'</div>';h+='</div>';
+ if(s.winner)h+='<div class="big" style="color:'+(s.winner==='town'?'#6ff28c':'#ff6b6b')+'">'+tx(s.winner==='town'?'town':'maf')+'</div>';
+ const canAct=me.alive&&((s.phase==='night'&&['mafia','doctor','detective'].includes(r))||s.phase==='day');
+ h+='<div class="mut">'+(s.phase==='day'&&me.alive?tx('vote'):'')+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px">';
+ s.players.forEach(p=>{const picked=(s.phase==='night'?me.act:me.vote)===p.id;const dis=!canAct||!p.alive||(s.phase==='night'&&r==='mafia'&&p.role==='mafia')||(s.phase==='day'&&p.id===me.id);
+  const probe=s.probes.find(x=>x.id===p.id);h+='<button class="btn '+(picked?'y':p.alive?'d':'r')+'" data-k="p:'+p.id+'" '+(dis?'disabled':'')+' style="min-width:120px;opacity:'+(p.alive?1:.55)+'">'+(p.alive?'':'💀 ')+p.n+(p.id===me.id?' ★':'')+(p.role?'<br><small>'+ROLE_ICON[p.role]+' '+tx(p.role)+'</small>':'')+(probe?'<br><small>'+(probe.mafia?'🔴 '+tx('probeM'):'🟢 '+tx('probeN'))+'</small>':'')+'</button>';});
+ h+='</div>';if(s.phase==='day'&&me.alive)h+='<button class="btn d" data-k="skip">'+tx('skipv')+(me.vote==='skip'?' ✔':'')+'</button>';
+ h+='<div style="width:min(94vw,560px);background:#10152a;border-radius:12px;padding:8px;text-align:start;font-size:14px;max-height:150px;overflow:auto">'+s.log.map(l=>'<div>• '+tx(l.k,l.k==='l_died'||l.k==='l_out'?{p:l.p,r:tx(l.r)}:null)+'</div>').join('')+'</div>';
+ if(s.phase!=='end'){h+='<div style="width:min(94vw,560px)"><div id="chat" style="background:#10152a;border-radius:12px;padding:8px;height:110px;overflow:auto;text-align:start;font-size:14px">'+chatLog.map(x=>'<div><b>'+x.n+':</b> '+x.x.replace(/</g,'&lt;')+'</div>').join('')+'</div><input class="t" id="cin" style="width:68%" maxlength="120"><button class="btn" data-k="send">'+tx('send')+'</button></div>';}
+ else h+='<button class="btn g" data-k="again">'+tx('again')+'</button>';
+ G.html(h);G.info(tx('hint'));const ci=$('cin');if(ci&&keep){ci.value=keep;if(had&&ci.focus)ci.focus();}}
+G.click(k=>{if(k.startsWith('m:')||k==='solo'){return;}
+ if(k==='again'){menu();return;}
+ if(!snap)return;const s=snap;if(k==='send'){const el=$('cin');if(el&&el.value.trim()){send({t:'chat',x:el.value.trim()});el.value='';}return;}
+ if(k==='skip'){send({t:'vote',id:'skip'});return;}
+ if(k.startsWith('p:')){const id=k.slice(2);if(s.phase==='night')send({t:'act',id});else if(s.phase==='day')send({t:'vote',id});}});
+G.key(e=>{if(e.key==='Enter'){const el=$('cin');if(el&&el.value&&el.value.trim()){send({t:'chat',x:el.value.trim()});el.value='';}}});
+function menu(){clearInterval(tick);H=null;snap=null;chatLog=[];N.leave();G.html('<h1>🔪 '+tx('title')+'</h1><div class="mut" style="max-width:480px;text-align:center">'+tx('help')+'</div><button class="btn g" data-k="solo">🤖 '+tx('solo')+'</button><button class="btn" data-k="m:online">🌐 '+G.t('online')+'</button>');G.info('');}
+$('stage').addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-k]');if(!el)return;const k=el.dataset.k;
+ if(k==='solo'){hostMode=true;myId='host';N.onmsg=N.onmsg;hostStart(['host'],{host:N.name},6);}
+ else if(k==='m:online'){G.lobby({title:{en:'Mafia',ar:'المافيا'},min:5,max:15,bots:true,onStart:o=>{hostMode=o.isHost;chatLog=[];if(o.isHost)hostStart(o.ids,o.names,o.bots);},onBack:menu});}});
+G.game({id:'mafia',title:{en:'Mafia',ar:'المافيا'},boot:menu,render,onOver:()=>{}});
+window.MF={hostStart,get H(){return H;},hostMsg,tick:hostTick};
+})();
+</script></body></html>
