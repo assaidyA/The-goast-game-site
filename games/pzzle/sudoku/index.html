@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Sudoku</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0e1220;color:#fff;font-family:system-ui,Segoe UI,Tahoma,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px;background:rgba(10,13,24,.92);backdrop-filter:blur(6px)}
+#top .sp{flex:1}.pill{background:#1b2236;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;color:#fff;text-decoration:none;cursor:pointer}
+#info{text-align:center;padding:8px 12px;opacity:.85;min-height:36px;font-size:15px}
+#stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 10px 40px}
+.btn{background:#2d7ff9;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:16px;cursor:pointer;margin:3px;min-width:80px}
+.btn.g{background:#1faa59}.btn.y{background:#e0a800;color:#111}.btn.r{background:#c0392b}.btn.d{background:#3a4156}.btn.sel{outline:3px solid #ffd23f}
+.grid{display:grid;gap:6px;justify-content:center}
+.c{display:flex;align-items:center;justify-content:center;background:#1b2236;border:1px solid rgba(255,255,255,.14);border-radius:10px;font-weight:800;cursor:pointer;transition:transform .12s,background .2s}
+.c:active{transform:scale(.94)}
+#ov{position:fixed;inset:0;z-index:20;background:rgba(6,8,16,.88);display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
+#ov .box{background:#161b2c;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:24px 30px;max-width:420px}
+h1,h2{margin:6px 0}.big{font-size:44px;font-weight:900}.mut{opacity:.7}
+input.t{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#151a28;color:#fff;font-size:22px;text-align:center;width:200px}
+</style></head>
+<body><div id="top"><a class="pill" id="back" href="../../../index.html">← Back</a><b id="ttl"></b><span class="sp"></span><span class="pill" id="best"></span><button class="pill" id="bL">ع</button></div>
+<div id="info"></div><div id="stage"></div><div id="ov"></div>
+<script>
+(function(){'use strict';const G=window.G={};const $=id=>document.getElementById(id);
+G.lang=localStorage.getItem('ghostLang')==='ar'?'ar':'en';
+G.C={en:{back:'Back',best:'Best',replay:'Play again',win:'You win!',lose:'Game over',time:'Time',moves:'Moves',score:'Score',level:'Level',start:'Start',easy:'Easy',normal:'Normal',hard:'Hard',next:'Next',again:'Try again',newbest:'New best!',lives:'Lives',left:'left'},
+ar:{back:'رجوع',best:'الأفضل',replay:'العب مرة أخرى',win:'فزت!',lose:'انتهت اللعبة',time:'الوقت',moves:'الحركات',score:'النقاط',level:'المستوى',start:'ابدأ',easy:'سهل',normal:'عادي',hard:'صعب',next:'التالي',again:'حاول مجددًا',newbest:'رقم قياسي جديد!',lives:'المحاولات',left:'متبقي'}};
+G.t=k=>{if(k&&typeof k==='object')return k[G.lang]||k.en;return G.C[G.lang][k]||G.C.en[k]||k;};
+G.$=$;G.rnd=n=>Math.floor(Math.random()*n);G.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=G.rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+G.html=h=>{$('stage').innerHTML=h;};G.info=h=>{$('info').innerHTML=h;};
+G.click=fn=>$('stage').addEventListener('click',e=>{const el=e.target&&e.target.closest?e.target.closest('[data-k]'):null;if(el)fn(el.dataset.k,el,e);});
+G.key=fn=>addEventListener('keydown',fn);
+G.bk=()=>'gb_'+G.cfg.id;G.best=()=>+localStorage.getItem(G.bk())||0;
+G.setBest=(v,low)=>{const b=localStorage.getItem(G.bk());const better=b===null||(low?v<+b:v>+b);if(better){try{localStorage.setItem(G.bk(),v);}catch(e){}}G.showBest();return better;};
+G.showBest=()=>{const b=localStorage.getItem(G.bk());$('best').textContent=G.t('best')+': '+(b===null?'-':b);};
+G.over=(title,body,btns)=>{const o=$('ov');o.style.display='flex';o.innerHTML='<div class="box"><h1>'+title+'</h1><div style="margin:10px 0">'+(body||'')+'</div>'+(btns||'<button class="btn g" data-o="again">'+G.t('replay')+'</button>')+'</div>';};
+G.hideOver=()=>{$('ov').style.display='none';};
+$('ov').addEventListener('click',e=>{const el=e.target.closest?e.target.closest('[data-o]'):null;if(el){G.hideOver();G.cfg.onOver&&G.cfg.onOver(el.dataset.o);}});
+let AC=null;G.beep=(f,d,t)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}};
+G.fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+G.game=cfg=>{G.cfg=cfg;$('ttl').textContent=G.t(cfg.title);document.title=cfg.title.en;G.showBest();cfg.boot();};
+function applyLang(){document.documentElement.lang=G.lang;document.documentElement.dir=G.lang==='ar'?'rtl':'ltr';$('bL').textContent=G.lang==='ar'?'EN':'ع';$('back').textContent=(G.lang==='ar'?'→ ':'← ')+G.t('back');if(G.cfg){$('ttl').textContent=G.t(G.cfg.title);G.showBest();G.cfg.render&&G.cfg.render();}}
+$('bL').onclick=()=>{G.lang=G.lang==='ar'?'en':'ar';localStorage.setItem('ghostLang',G.lang);applyLang();};
+applyLang();})();
+</script><script>
+(function(){let sol=[],puz=[],g=[],sel=-1,lv='e',t0=0,tm=null,done=false;
+function ok(b,i,v){const r=Math.floor(i/9),c=i%9;for(let k=0;k<9;k++){if(b[r*9+k]===v||b[k*9+c]===v)return false;}const br=r-r%3,bc=c-c%3;for(let a=0;a<3;a++)for(let d=0;d<3;d++)if(b[(br+a)*9+bc+d]===v)return false;return true;}
+function fill(b,i){if(i===81)return true;if(b[i])return fill(b,i+1);const o=G.shuffle([1,2,3,4,5,6,7,8,9]);for(const v of o){if(ok(b,i,v)){b[i]=v;if(fill(b,i+1))return true;b[i]=0;}}return false;}
+function gen(){const b=Array(81).fill(0);fill(b,0);sol=b.slice();const rm={e:36,m:46,h:53}[lv];puz=b.slice();G.shuffle([...Array(81).keys()]).slice(0,rm).forEach(i=>puz[i]=0);g=puz.slice();}
+function start(){gen();sel=-1;done=false;t0=Date.now();clearInterval(tm);tm=setInterval(()=>{if(!done)G.info(G.t('time')+': '+G.fmt((Date.now()-t0)/1000));},1000);render();}
+function conflict(i){const v=g[i];if(!v)return false;const r=Math.floor(i/9),c=i%9;for(let k=0;k<9;k++){if(k!==c&&g[r*9+k]===v)return true;if(k!==r&&g[k*9+c]===v)return true;}const br=r-r%3,bc=c-c%3;for(let a=0;a<3;a++)for(let d=0;d<3;d++){const j=(br+a)*9+bc+d;if(j!==i&&g[j]===v)return true;}return false;}
+function render(){const w=Math.floor(Math.min(innerWidth-20,450)/9)-1;G.info(G.t('time')+': '+G.fmt((Date.now()-t0)/1000));
+ G.html('<div>'+[['e','easy'],['m','normal'],['h','hard']].map(l=>'<button class="btn '+(lv===l[0]?'g':'d')+'" data-k="L'+l[0]+'">'+G.t(l[1])+'</button>').join('')+'</div><div class="grid" style="grid-template-columns:repeat(9,'+w+'px);gap:1px">'+g.map((v,i)=>{const r=Math.floor(i/9),c=i%9,fixed=puz[i]!==0;return '<div class="c" data-k="'+i+'" style="width:'+w+'px;height:'+w+'px;font-size:'+w*.55+'px;border-radius:2px;background:'+(i===sel?'#3d5a99':conflict(i)?'#7a2a2a':'#1b2236')+';color:'+(fixed?'#fff':'#ffd23f')+';border-'+(c%3===2&&c<8?'right':'bottom')+':'+(c%3===2&&c<8||r%3===2&&r<8?'2px solid #667':'1px solid #333')+'">'+(v||'')+'</div>';}).join('')+'</div><div class="grid" style="grid-template-columns:repeat(5,52px)">'+[1,2,3,4,5,6,7,8,9,'⌫'].map(n=>'<div class="c" data-k="n'+n+'" style="width:52px;height:46px;font-size:22px">'+n+'</div>').join('')+'</div>');}
+function put(v){if(sel<0||puz[sel]||done)return;g[sel]=v;G.beep(500,.04);render();if(g.every(x=>x)&&!g.some((x,i)=>conflict(i))){done=true;clearInterval(tm);const nb=lv==='m'?G.setBest(Math.floor((Date.now()-t0)/1000),true):false;G.over(G.t('win'),G.fmt((Date.now()-t0)/1000)+(nb?'<br>'+G.t('newbest'):''));}}
+G.click(k=>{if(k[0]==='L'){lv=k[1];start();}else if(k[0]==='n')put(k==='n⌫'?0:+k.slice(1));else{sel=+k;render();}});
+G.key(e=>{if(/^[1-9]$/.test(e.key))put(+e.key);else if(e.key==='Backspace'||e.key==='0')put(0);else if(sel>=0){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];if(d&&sel+d>=0&&sel+d<81){sel+=d;render();}}});
+G.game({id:'sudoku',title:{en:'Sudoku',ar:'سودوكو'},boot:start,render,onOver:start});window.TS={get sol(){return sol;}};})();</script></body></html>
