@@ -1,5 +1,6 @@
 // ============================================================
 // 📋 قائمة الألعاب
+// (title و description يمكن أن يكونا نصاً عادياً أو { en, ar })
 // ============================================================
 const games = [
     {
@@ -27,30 +28,61 @@ const games = [
         url: 'games/normal/xo/index.html'
     },
     {
-        id: 'snake',
-        title: 'Snake Classic',
-        description: 'Eat apples and grow longer without hitting yourself!',
-        icon: 'games/normal/snake/cover.jpg',
-        category: 'normal',
-        url: 'games/normal/snake/index.html'
-    },
-    {
-        // اللعبة الجديدة
         id: 'connect-four',
         title: 'Connect Four',
         description: 'Classic Connect Four game. Play against a friend or AI, earn coins, and unlock new shapes, boards, and colors!',
-        icon: 'games/normal/Connect Four/cover.jpg', // غير المسار لو غيرت اسم المجلد
+        icon: 'games/normal/Connect Four/cover.jpg',
         category: 'normal',
-        url: 'games/normal/Connect Four/index.html' // غير المسار لو غيرت اسم المجلد
+        url: 'games/normal/Connect Four/index.html'
     },
     {
-    id: 'chess',
-    title: 'Ghost Chess',
-    description: 'Play chess against AI or online with friends!',
-    icon: 'games/normal/chess/cover.jpg',
-    category: 'normal',
-    url: 'games/normal/chess/index.html'
-},
+        id: 'chess',
+        title: 'Ghost Chess',
+        description: 'Play chess against AI or online with friends!',
+        icon: 'games/normal/chess/cover.jpg',
+        category: 'memory',
+        url: 'games/normal/chess/index.html'
+    },
+    {
+        id: 'checkers',
+        title: { en: 'Checkers', ar: 'الدامة' },
+        description: { en: 'Classic checkers against AI, a friend, or online!', ar: 'دامة كلاسيكية ضد الكمبيوتر أو صديق أو أونلاين!' },
+        icon: 'games/normal/checkers/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/checkers/index.html'
+    },
+    {
+        id: 'reversi',
+        title: { en: 'Reversi (Othello)', ar: 'ريفرسي' },
+        description: { en: 'Flip your opponent\'s discs and own the board!', ar: 'اقلب قطع خصمك واسيطر على اللوحة!' },
+        icon: 'games/normal/reversi/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/reversi/index.html'
+    },
+    {
+        id: 'snakes-ladders',
+        title: { en: 'Snakes & Ladders', ar: 'سلم وثعبان' },
+        description: { en: 'Roll the dice, climb ladders, and avoid the snakes!', ar: 'ارمِ النرد، اصعد السلالم وتجنب الثعابين!' },
+        icon: 'games/normal/snakes-ladders/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/snakes-ladders/index.html'
+    },
+    {
+        id: 'mancala',
+        title: { en: 'Mancala', ar: 'مانكالا' },
+        description: { en: 'Sow the stones, capture, and win extra turns!', ar: 'وزّع الحجارة، استولِ على حجارة الخصم واربح أدوار إضافية!' },
+        icon: 'games/normal/mancala/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/mancala/index.html'
+    },
+    {
+        id: 'gomoku',
+        title: { en: 'Gomoku', ar: 'خمسة في صف' },
+        description: { en: 'Be first to line up five stones in a row!', ar: 'كن الأول في تكوين خمس حجارة متتالية!' },
+        icon: 'games/normal/gomoku/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/gomoku/index.html'
+    },
 ];
 
 // ============================================================
@@ -111,6 +143,7 @@ const translations = {
     }
 };
 
+// نفس المفتاح تستخدمه الألعاب، فتتبع لغة الموقع تلقائياً
 let currentLang = localStorage.getItem('ghostLang') || 'en';
 
 function applyLanguage(lang) {
@@ -119,8 +152,8 @@ function applyLanguage(lang) {
 
     const t = translations[lang];
     const html = document.getElementById('htmlRoot');
-    
-    if(!html) return; 
+
+    if(!html) return;
 
     html.setAttribute('lang', lang);
     html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
@@ -159,18 +192,23 @@ const catNames = {
     ar: { cars: '🚗 سيارات', climb: '🧗 تسلق', normal: '🎯 عادية', memory: '🧠 ذاكرة', puzzle: '🧩 ألغاز', action: '🔫 حرب' }
 };
 
+// يرجع النص بلغة الموقع الحالية (نص عادي أو { en, ar })
+function L(v) {
+    return (v && typeof v === 'object') ? (v[currentLang] || v.en) : v;
+}
+
 function createCard(game) {
     const a = document.createElement('a');
     a.className = 'game-card';
     a.href = game.url;
-    
+
     a.innerHTML = `
         <div class="game-thumb" style="padding: 0; overflow: hidden;">
-            <img src="${game.icon}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${game.title}">
+            <img src="${game.icon}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="${L(game.title)}">
         </div>
         <div class="game-info">
-            <h3>${game.title}</h3>
-            <p>${game.description}</p>
+            <h3>${L(game.title)}</h3>
+            <p>${L(game.description)}</p>
             <span class="game-tag">${catNames[currentLang][game.category] || game.category}</span>
         </div>
     `;
