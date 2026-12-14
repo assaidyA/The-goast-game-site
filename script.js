@@ -139,6 +139,174 @@ const games = [
         category: 'normal',
         url: 'games/normal/ghost-market/index.html'
     },
+    {
+        id: 'card-match',
+        title: { en: 'Card Match', ar: 'مطابقة البطاقات' },
+        description: { en: 'Flip cards and find all the pairs in as few moves as you can. Four growing levels.', ar: 'اقلب البطاقات وجد كل الأزواج بأقل عدد حركات. أربع مراحل متدرجة.' },
+        icon: 'games/memory/card-match/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/card-match/index.html'
+    },
+    {
+        id: 'simon-says',
+        title: { en: 'Simon Says', ar: 'سايمون' },
+        description: { en: 'Watch the colors and sounds, then repeat the growing sequence.', ar: 'شاهد الألوان والأصوات ثم كرّر التسلسل المتزايد.' },
+        icon: 'games/memory/simon-says/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/simon-says/index.html'
+    },
+    {
+        id: 'visual-memory',
+        title: { en: 'Visual Memory', ar: 'الذاكرة البصرية' },
+        description: { en: 'Memorize which squares light up, then tap them. The grid grows every level.', ar: 'احفظ المربعات التي تضيء ثم اضغط عليها. تكبر الشبكة مع كل مرحلة.' },
+        icon: 'games/memory/visual-memory/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/visual-memory/index.html'
+    },
+    {
+        id: 'number-memory',
+        title: { en: 'Number Memory', ar: 'ذاكرة الأرقام' },
+        description: { en: 'Remember longer and longer numbers. How many digits can you hold?', ar: 'تذكّر أرقامًا أطول فأطول. كم رقمًا تستطيع حفظه؟' },
+        icon: 'games/memory/number-memory/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/number-memory/index.html'
+    },
+    {
+        id: 'stroop-test',
+        title: { en: 'Color Clash', ar: 'تحدي الألوان' },
+        description: { en: 'The word says one color but is painted in another. Tap the color you SEE, not the word!', ar: 'الكلمة تقول لونًا لكنها مكتوبة بلون آخر. اضغط على اللون الذي تراه لا الذي تقرؤه!' },
+        icon: 'games/memory/stroop-test/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/stroop-test/index.html'
+    },
+    {
+        id: 'mental-math',
+        title: { en: 'Mental Math', ar: 'الحساب الذهني' },
+        description: { en: 'Solve as many calculations as you can in 60 seconds. They get harder as you go.', ar: 'حلّ أكبر عدد من المسائل خلال 60 ثانية. تزداد صعوبة مع التقدم.' },
+        icon: 'games/memory/mental-math/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/mental-math/index.html'
+    },
+    {
+        id: 'odd-one-out',
+        title: { en: 'Odd One Out', ar: 'اكتشف المختلف' },
+        description: { en: 'One square has a slightly different color. Find it before time runs out!', ar: 'مربع واحد لونه مختلف قليلًا. اعثر عليه قبل انتهاء الوقت!' },
+        icon: 'games/memory/odd-one-out/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/odd-one-out/index.html'
+    },
+    {
+        id: 'path-memory',
+        title: { en: 'Path Memory', ar: 'ذاكرة المسار' },
+        description: { en: 'Watch the glowing path, then trace it from memory in the same order.', ar: 'شاهد المسار المضيء ثم أعد رسمه من الذاكرة بنفس الترتيب.' },
+        icon: 'games/memory/path-memory/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/path-memory/index.html'
+    },
+    {
+        id: 'reaction-time',
+        title: { en: 'Reaction Time', ar: 'سرعة الاستجابة' },
+        description: { en: 'Wait for the screen to turn green, then tap as fast as you can. Five rounds.', ar: 'انتظر حتى تصبح الشاشة خضراء ثم اضغط بأسرع ما يمكن. خمس جولات.' },
+        icon: 'games/memory/reaction-time/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/reaction-time/index.html'
+    },
+    {
+        id: 'n-back',
+        title: { en: 'Dual N-Back', ar: 'ان باك' },
+        description: { en: 'A brain-training classic: press MATCH when the letter is the same as two steps ago.', ar: 'لعبة تدريب ذهني كلاسيكية: اضغط "تطابق" إذا كان الحرف نفسه الذي ظهر قبل خطوتين.' },
+        icon: 'games/memory/n-back/cover.jpg',
+        category: 'memory',
+        url: 'games/memory/n-back/index.html'
+    },
+    {
+        id: 'sliding-puzzle',
+        title: { en: 'Sliding Puzzle', ar: 'أحجية الأرقام المنزلقة' },
+        description: { en: 'Slide the tiles into order. Choose 3×3, 4×4 or 5×5.', ar: 'حرّك البلاطات لترتيبها. اختر 3×3 أو 4×4 أو 5×5.' },
+        icon: 'games/puzzle/sliding-puzzle/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/sliding-puzzle/index.html'
+    },
+    {
+        id: 'game-2048',
+        title: { en: '2048', ar: '٢٠٤٨' },
+        description: { en: 'Merge equal tiles to reach 2048. Use arrow keys or swipe.', ar: 'ادمج البلاطات المتساوية للوصول إلى 2048. استخدم الأسهم أو اسحب بإصبعك.' },
+        icon: 'games/puzzle/game-2048/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/game-2048/index.html'
+    },
+    {
+        id: 'minesweeper',
+        title: { en: 'Minesweeper', ar: 'كاسح الألغام' },
+        description: { en: 'Clear the board without touching a mine. Use flag mode on phones.', ar: 'امسح اللوحة دون لمس لغم. استخدم وضع الأعلام على الجوال.' },
+        icon: 'games/puzzle/minesweeper/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/minesweeper/index.html'
+    },
+    {
+        id: 'sudoku',
+        title: { en: 'Sudoku', ar: 'سودوكو' },
+        description: { en: 'Fill the grid so every row, column and box has the numbers 1–9. Three difficulty levels.', ar: 'املأ الشبكة بحيث يحتوي كل صف وعمود ومربع على الأرقام 1–9. ثلاثة مستويات صعوبة.' },
+        icon: 'games/puzzle/sudoku/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/sudoku/index.html'
+    },
+    {
+        id: 'lights-out',
+        title: { en: 'Lights Out', ar: 'أطفئ الأنوار' },
+        description: { en: 'Turn off every light. Each tap flips the tile and its neighbors.', ar: 'أطفئ كل الأنوار. كل ضغطة تقلب المربع وجيرانه.' },
+        icon: 'games/puzzle/lights-out/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/lights-out/index.html'
+    },
+    {
+        id: 'tower-of-hanoi',
+        title: { en: 'Tower of Hanoi', ar: 'برج هانوي' },
+        description: { en: 'Move the whole tower to the last peg. Never place a big disc on a small one.', ar: 'انقل البرج كله إلى العمود الأخير. لا تضع قرصًا كبيرًا فوق صغير.' },
+        icon: 'games/puzzle/tower-of-hanoi/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/tower-of-hanoi/index.html'
+    },
+    {
+        id: 'flood-it',
+        title: { en: 'Flood It', ar: 'أغمر اللوحة' },
+        description: { en: 'Flood the whole board with one color in the fewest moves, starting from the top-left.', ar: 'أغمر اللوحة كلها بلون واحد بأقل حركات، بدءًا من الزاوية العلوية اليسرى.' },
+        icon: 'games/puzzle/flood-it/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/flood-it/index.html'
+    },
+    {
+        id: 'maze-runner',
+        title: { en: 'Maze Runner', ar: 'متاهة الجري' },
+        description: { en: 'Find your way through ever-bigger mazes. Reach the green exit as fast as you can.', ar: 'اعثر على طريقك عبر متاهات تكبر باستمرار. صِل إلى المخرج الأخضر بأسرع ما يمكن.' },
+        icon: 'games/puzzle/maze-runner/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/maze-runner/index.html'
+    },
+    {
+        id: 'peg-solitaire',
+        title: { en: 'Peg Solitaire', ar: 'سوليتير الأوتاد' },
+        description: { en: 'Jump pegs over each other to remove them. Leave just one peg — best in the center!', ar: 'اقفز بالأوتاد فوق بعضها لإزالتها. اترك وتدًا واحدًا — والأفضل في المنتصف!' },
+        icon: 'games/puzzle/peg-solitaire/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/peg-solitaire/index.html'
+    },
+    {
+        id: 'picture-swap',
+        title: { en: 'Picture Swap', ar: 'أحجية الصورة' },
+        description: { en: 'Swap tiles to rebuild the picture. Pick 3×3, 4×4 or 5×5.', ar: 'بدّل البلاطات لإعادة بناء الصورة. اختر 3×3 أو 4×4 أو 5×5.' },
+        icon: 'games/puzzle/picture-swap/cover.jpg',
+        category: 'puzzle',
+        url: 'games/puzzle/picture-swap/index.html'
+    },
+    {
+        id: 'ghost-restaurant',
+        title: { en: 'Ghost Restaurant', ar: 'مطعم الشبح' },
+        description: { en: '3D restaurant simulator: order ingredients, cook, serve tables, clean, hire chefs/waiters/cleaners, change the floor, decorate, expand, and play co-op online.', ar: 'محاكي مطعم ثلاثي الأبعاد: اطلب المكونات، اطبخ، قدّم للطاولات، نظّف، وظّف طباخين ونُدلًا وعمال نظافة، غيّر الأرضية، زيّن، وسّع، والعب مع أصدقائك أونلاين.' },
+        icon: 'games/normal/ghost-restaurant/cover.jpg',
+        category: 'normal',
+        url: 'games/normal/ghost-restaurant/index.html'
+    },
 ];
 
 // ============================================================
