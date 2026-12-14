@@ -91,52 +91,54 @@ const games = [
 const translations = {
     en: {
         pageTitle: '👻 The Ghost',
-        nav_games: '🎮 Games',
-        nav_stories: '📖 Stories',
-        nav_videos: '🎬 Videos',
-        nav_about: 'ℹ️ About',
+        nav_games: 'Games',
+        nav_stories: 'Stories',
+        nav_videos: 'Videos',
+        nav_about: 'About',
         hero_subtitle: 'Welcome to the world of games — play, enjoy, and watch',
-        hero_btn1: '🎮 Start Playing',
-        hero_btn2: '🎬 Watch Videos',
-        games_title: '🎮 Games',
+        hero_btn1: 'Start Playing',
+        hero_btn2: 'Watch Videos',
+        hero_stories: 'Read Stories',
+        games_title: 'Games',
         cat_all: 'All',
-        cat_cars: '🚗 Cars',
-        cat_climb: '🧗 Climbing',
-        cat_normal: '🎯 Normal',
-        cat_memory: '🧠 Memory',
-        cat_puzzle: '🧩 Puzzles',
-        cat_action: '🔫 Action',
-        no_games: '😕 No games in this category yet',
-        videos_title: '🎬 Videos',
+        cat_cars: 'Cars',
+        cat_climb: 'Climbing',
+        cat_normal: 'Normal',
+        cat_memory: 'Memory',
+        cat_puzzle: 'Puzzles',
+        cat_action: 'Action',
+        no_games: 'No games in this category yet',
+        videos_title: 'Videos',
         videos_soon: 'Coming very soon!',
         videos_desc: 'We will add a videos section here after completing the games.',
-        about_title: 'ℹ️ About',
+        about_title: 'About',
         about_desc: 'Welcome to The Ghost 👻 — a games and videos site I built. Every game here is made with love. Follow me for more content!',
         footer_copy: '© All rights reserved',
         footer_contact: 'Contact me:'
     },
     ar: {
         pageTitle: '👻 The Ghost — ذا جوست',
-        nav_games: '🎮 الألعاب',
-        nav_stories: '📖 القصص',
-        nav_videos: '🎬 الفيديوهات',
-        nav_about: 'ℹ️ عن الموقع',
+        nav_games: 'الألعاب',
+        nav_stories: 'القصص',
+        nav_videos: 'الفيديوهات',
+        nav_about: 'عن الموقع',
         hero_subtitle: 'أهلاً بك في عالم الألعاب — استمتع، العب، وشاهد',
-        hero_btn1: '🎮 ابدأ اللعب',
-        hero_btn2: '🎬 شاهد الفيديوهات',
-        games_title: '🎮 الألعاب',
+        hero_btn1: 'ابدأ اللعب',
+        hero_btn2: 'شاهد الفيديوهات',
+        hero_stories: 'اقرأ القصص',
+        games_title: 'الألعاب',
         cat_all: 'الكل',
-        cat_cars: '🚗 سيارات',
-        cat_climb: '🧗 تسلق',
-        cat_normal: '🎯 عادية',
-        cat_memory: '🧠 ذاكرة',
-        cat_puzzle: '🧩 ألغاز',
-        cat_action: '🔫 حرب',
-        no_games: '😕 لا توجد ألعاب في هذا القسم بعد',
-        videos_title: '🎬 الفيديوهات',
+        cat_cars: 'سيارات',
+        cat_climb: 'تسلق',
+        cat_normal: 'عادية',
+        cat_memory: 'ذاكرة',
+        cat_puzzle: 'ألغاز',
+        cat_action: 'حرب',
+        no_games: 'لا توجد ألعاب في هذا القسم بعد',
+        videos_title: 'الفيديوهات',
         videos_soon: 'قريباً جداً!',
         videos_desc: 'سنضيف قسماً لمشاهدة الفيديوهات هنا بعد إكمال الألعاب.',
-        about_title: 'ℹ️ عن الموقع',
+        about_title: 'عن الموقع',
         about_desc: 'مرحباً بك في The Ghost 👻 — موقع ألعاب وفيديوهات من صنعي. كل الألعاب هنا صنعت بحب لتستمتع بوقتك. تابعني لمزيد من المحتوى!',
         footer_copy: '© جميع الحقوق محفوظة',
         footer_contact: 'تواصل معي:'
@@ -173,7 +175,7 @@ function applyLanguage(lang) {
     });
 
     const langBtn = document.getElementById('langBtn');
-    if(langBtn) langBtn.textContent = lang === 'en' ? '🌐 AR' : '🌐 EN';
+    if(langBtn) langBtn.innerHTML = '<span class="material-symbols-outlined">translate</span> ' + (lang === 'en' ? 'AR' : 'EN');
 
     renderGames();
 }
@@ -188,9 +190,10 @@ const catButtons = document.querySelectorAll('.cat-btn');
 let currentCategory = 'all';
 
 const catNames = {
-    en: { cars: '🚗 Cars', climb: '🧗 Climbing', normal: '🎯 Normal', memory: '🧠 Memory', puzzle: '🧩 Puzzles', action: '🔫 Action' },
-    ar: { cars: '🚗 سيارات', climb: '🧗 تسلق', normal: '🎯 عادية', memory: '🧠 ذاكرة', puzzle: '🧩 ألغاز', action: '🔫 حرب' }
+    en: { cars: 'Cars', climb: 'Climbing', normal: 'Normal', memory: 'Memory', puzzle: 'Puzzles', action: 'Action' },
+    ar: { cars: 'سيارات', climb: 'تسلق', normal: 'عادية', memory: 'ذاكرة', puzzle: 'ألغاز', action: 'حرب' }
 };
+const catIcons = { cars: 'directions_car', climb: 'landscape', normal: 'casino', memory: 'psychology', puzzle: 'extension', action: 'swords' };;
 
 // يرجع النص بلغة الموقع الحالية (نص عادي أو { en, ar })
 function L(v) {
@@ -209,7 +212,7 @@ function createCard(game) {
         <div class="game-info">
             <h3>${L(game.title)}</h3>
             <p>${L(game.description)}</p>
-            <span class="game-tag">${catNames[currentLang][game.category] || game.category}</span>
+            <span class="game-tag"><span class="material-symbols-outlined">${catIcons[game.category] || 'sports_esports'}</span>${catNames[currentLang][game.category] || game.category}</span>
         </div>
     `;
     return a;
